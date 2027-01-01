@@ -17,12 +17,28 @@ service cloud.firestore {
     }
 
     match /predictions/{matchId} {
+      // A vote is one batch: it creates the caller's own vote, once, and adds
+      // exactly 1 to that team's total. Any other change to the totals is refused.
+      function countsOwnFirstVote() {
+        let votePath = /databases/$(database)/documents/predictions/$(matchId)/userVotes/$(request.auth.uid);
+        let field = getAfter(votePath).data.team + 'Votes';
+        let before = resource == null ? {} : resource.data;
+        let after = request.resource.data;
+        return !exists(votePath)
+          && field in ['team1Votes', 'team2Votes']
+          && after.diff(before).affectedKeys().hasOnly([field])
+          && after[field] == before.get(field, 0) + 1;
+      }
+
       allow read: if true;
-      allow write: if request.auth != null;
+      allow create, update: if request.auth != null && countsOwnFirstVote();
 
       match /userVotes/{userId} {
         allow read: if request.auth != null && request.auth.uid == userId;
-        allow write: if request.auth != null && request.auth.uid == userId;
+        // Create only: a vote cannot be changed or deleted, so it counts once
+        allow create: if request.auth != null && request.auth.uid == userId
+                      && request.resource.data.keys().hasOnly(['team', 'timestamp'])
+                      && request.resource.data.team in ['team1', 'team2'];
       }
     }
   }
