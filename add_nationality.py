@@ -54,7 +54,7 @@ foreign_players = {
 }
 
 # Read the file
-with open('data.js', 'r', encoding='utf-8') as f:
+with open('public/data.js', 'r', encoding='utf-8') as f:
     content = f.read()
 
 # Function to add nationality to a player line
@@ -87,7 +87,7 @@ player_pattern = r"\{ id: '[^']+', name: '[^']+', role: '[^']+' \}"
 modified_content = re.sub(player_pattern, add_nationality, content)
 
 # Write back
-with open('data.js', 'w', encoding='utf-8') as f:
+with open('public/data.js', 'w', encoding='utf-8') as f:
     f.write(modified_content)
 
 print("Successfully added nationality to all players!")

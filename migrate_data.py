@@ -6,7 +6,7 @@ import json
 import os
 
 # Initialize Firebase Admin
-cred = credentials.Certificate('cricket-ipl-selector-firebase-adminsdk-fbsvc-21d6f32167.json')
+cred = credentials.Certificate('service-account.json')
 firebase_admin.initialize_app(cred, {
     'databaseURL': 'https://cricket-ipl-selector-default-rtdb.firebaseio.com'
 })

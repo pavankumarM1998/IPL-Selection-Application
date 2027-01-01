@@ -15,12 +15,12 @@ function loadFile(filename) {
 }
 
 try {
-    loadFile('data.js');
+    loadFile('public/data.js');
     console.log('Loaded data.js');
     fs.writeFileSync('data.json', JSON.stringify(global.iplData, null, 2));
     console.log('Created data.json');
 
-    loadFile('matches.js');
+    loadFile('public/matches.js');
     console.log('Loaded matches.js');
     fs.writeFileSync('matches.json', JSON.stringify(global.iplMatches, null, 2));
     console.log('Created matches.json');

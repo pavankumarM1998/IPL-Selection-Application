@@ -34,7 +34,7 @@ The data migration script may not have run. Let's verify:
 ### 3. Run Migration Script (if needed)
 
 If data is missing, open the application locally and check browser console:
-1. Open `c:\flutter_projects\Cricket\index.html` in Chrome
+1. Open `c:\flutter_projects\Cricket\public\index.html` in Chrome
 2. Open DevTools (F12)
 3. Check Console for errors
 4. The migration script should have run automatically

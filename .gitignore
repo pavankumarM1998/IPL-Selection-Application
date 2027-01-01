@@ -1,5 +1,5 @@
 # Firebase private keys and service accounts
-cricket-ipl-selector-firebase-adminsdk-fbsvc-21d6f32167.json
+*firebase-adminsdk*.json
 service-account.json
 *.json.key
 

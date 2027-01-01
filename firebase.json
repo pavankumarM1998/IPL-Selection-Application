@@ -9,17 +9,11 @@
     "indexes": "firestore.indexes.json"
   },
   "hosting": {
-    "public": ".",
+    "public": "public",
     "ignore": [
       "firebase.json",
       "**/.*",
-      "**/node_modules/**",
-      "**/*.py",
-      "**/*.md",
-      "service-account.json",
-      ".venv/**",
-      "scraped_squads.json",
-      "users.json"
+      "**/node_modules/**"
     ],
     "rewrites": [
       {

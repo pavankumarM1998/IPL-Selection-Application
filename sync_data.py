@@ -1,7 +1,7 @@
 """Sync data.json from the current data.js"""
 import json, re
 
-with open('data.js', 'r', encoding='utf-8') as f:
+with open('public/data.js', 'r', encoding='utf-8') as f:
     content = f.read()
 
 # Extract teams array

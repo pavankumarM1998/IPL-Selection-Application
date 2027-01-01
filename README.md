@@ -46,7 +46,7 @@ A modern, interactive web application for building and managing IPL (Indian Prem
 2.  **Start a local server:**
     You can use Python's built-in HTTP server:
     ```bash
-    python -m http.server 8000
+    python -m http.server 8000 --directory public
     ```
 
 3.  **Open in Browser:**
@@ -55,14 +55,17 @@ A modern, interactive web application for building and managing IPL (Indian Prem
 
 ## 📂 Project Structure
 
-*   `index.html`: Main entry point and layout.
-*   `styles.css`: All visual styling (Glassmorphism, Grid/Flex layouts).
-*   `app.js`: Core application logic (Navigation, Initialization).
-*   `squad-manager.js`: Logic for managing Team/Player selection.
-*   `match-builder.js`: Logic for the Fantasy Match Builder feature.
-*   `saved-squads.js`: Handles loading/saving from Firebase Realtime DB.
-*   `auth.js`: Manages Google Sign-In and User Session.
-*   `data.js`: Static player and team data.
+Everything in `public/` is published to the live site. Nothing outside it is, so keep keys, scripts and working files out of that folder.
+
+*   `public/index.html`: Main entry point and layout.
+*   `public/styles.css`: All visual styling (Glassmorphism, Grid/Flex layouts).
+*   `public/app.js`: Core application logic (Navigation, Initialization).
+*   `public/squad-manager.js`: Logic for managing Team/Player selection.
+*   `public/match-builder.js`: Logic for the Fantasy Match Builder feature.
+*   `public/saved-squads.js`: Handles loading/saving from Firebase Realtime DB.
+*   `public/auth.js`: Manages Google Sign-In and User Session.
+*   `public/data.js`, `public/matches.js`: Player, team and match data.
+*   `daily_update.py`: Refreshes the match data. To also update the live database, save a Firebase service account key as `service-account.json` in the project root (git ignores it).
 
 ## 🤝 Contributing
 

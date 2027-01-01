@@ -48,8 +48,8 @@ except ImportError:
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
-DATA_JS       = os.path.join(BASE_DIR, "data.js")
-MATCHES_JS    = os.path.join(BASE_DIR, "matches.js")
+DATA_JS       = os.path.join(BASE_DIR, "public", "data.js")
+MATCHES_JS    = os.path.join(BASE_DIR, "public", "matches.js")
 DATA_JSON     = os.path.join(BASE_DIR, "data.json")
 MATCHES_JSON  = os.path.join(BASE_DIR, "matches.json")
 
@@ -422,7 +422,7 @@ def push_to_firebase(teams: list, matches: list):
         import firebase_admin
         from firebase_admin import credentials, db as rtdb
 
-        SERVICE_ACCOUNT = os.path.join(BASE_DIR, "cricket-ipl-selector-firebase-adminsdk-fbsvc-21d6f32167.json")
+        SERVICE_ACCOUNT = os.path.join(BASE_DIR, "service-account.json")
         DATABASE_URL = "https://cricket-ipl-selector-default-rtdb.firebaseio.com"
 
         if not os.path.exists(SERVICE_ACCOUNT):
