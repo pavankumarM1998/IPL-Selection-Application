@@ -916,12 +916,29 @@ style.textContent = `
 `;
 document.head.appendChild(style);
 
-// Match Schedule Manager
-// ===== GLOBAL GEMINI API KEY =====
-// Paste your API key obtained from Google AI Studio here:
-window.GEMINI_API_KEY = "AIzaSyCWIQWBYGhmQ5qNivHsV0VlOouv1vFvKf8";
-// =================================
+// Show AI-generated HTML using plain formatting tags only. Attributes, scripts,
+// images and links are never copied, so a bad reply cannot run code on the page.
+const AI_ALLOWED_TAGS = ['STRONG', 'B', 'EM', 'I', 'U', 'BR', 'HR', 'P', 'DIV', 'SPAN', 'UL', 'OL', 'LI',
+    'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD'];
+const AI_DROPPED_TAGS = ['SCRIPT', 'STYLE', 'TEMPLATE', 'NOSCRIPT', 'IFRAME', 'OBJECT', 'TITLE', 'TEXTAREA'];
 
+function renderSafeHtml(target, html) {
+    const copyChildren = (from, to) => {
+        from.childNodes.forEach(node => {
+            if (node.nodeType === Node.TEXT_NODE) {
+                to.appendChild(document.createTextNode(node.textContent));
+            } else if (node.nodeType === Node.ELEMENT_NODE) {
+                const tag = node.tagName.toUpperCase();
+                if (AI_DROPPED_TAGS.includes(tag)) return;
+                copyChildren(node, AI_ALLOWED_TAGS.includes(tag) ? to.appendChild(document.createElement(tag)) : to);
+            }
+        });
+    };
+    target.textContent = '';
+    copyChildren(new DOMParser().parseFromString(html, 'text/html').body, target);
+}
+
+// Match Schedule Manager
 class MatchSchedule {
     constructor(app) {
         this.app = app;
@@ -1089,62 +1106,36 @@ class MatchSchedule {
             Keep it professional, insightful, and concise. Do not use markdown backticks.`;
 
             let aiText = '';
-            let success = false;
 
-            // 1. Try Gemini API first 
-            if (window.GEMINI_API_KEY && window.GEMINI_API_KEY !== "YOUR_API_KEY_HERE") {
-                const models = ['gemini-2.0-flash', 'gemini-1.5-flash-latest'];
-                for (const model of models) {
-                    try {
-                        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${window.GEMINI_API_KEY}`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-                        });
-                        const data = await response.json();
-                        if (!data.error && data.candidates && data.candidates[0]) {
-                            aiText = data.candidates[0].content.parts[0].text;
-                            success = true;
-                            break;
-                        }
-                    } catch (e) {
-                        console.warn(`Gemini (${model}) failed:`, e);
-                    }
-                }
-            }
-
-            // 2. Fallback to Pollinations AI (POST)
-            if (!success) {
-                console.log("Gemini hit limits. Falling back to free Pollinations AI...");
-                const systemPrompt = "You are a professional IPL cricket expert. Do not mention ANY API notices or maintenance updates. Provide ONLY the match analysis in HTML format.";
+            // Pollinations needs no API key. Never add a provider key here: anything in
+            // this file is public, so a keyed provider has to be called from a server.
+            const systemPrompt = "You are a professional IPL cricket expert. Do not mention ANY API notices or maintenance updates. Provide ONLY the match analysis in HTML format.";
+            
+            try {
+                const response = await fetch('https://text.pollinations.ai/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        messages: [
+                            { role: 'system', content: systemPrompt },
+                            { role: 'user', content: prompt }
+                        ],
+                        model: 'openai',
+                        seed: Math.floor(Math.random() * 1000)
+                    })
+                });
                 
-                try {
-                    const response = await fetch('https://text.pollinations.ai/', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            messages: [
-                                { role: 'system', content: systemPrompt },
-                                { role: 'user', content: prompt }
-                            ],
-                            model: 'openai',
-                            seed: Math.floor(Math.random() * 1000)
-                        })
-                    });
-                    
-                    if (!response.ok) throw new Error("Free AI Fallback failed.");
-                    
-                    const responseText = await response.text();
-                    if (responseText && responseText.length > 50) {
-                        aiText = responseText;
-                        success = true;
-                    } else {
-                        throw new Error("Invalid response from Free AI API.");
-                    }
-                } catch (e) {
-                    console.error("Pollinations POST error:", e);
-                    throw e;
+                if (!response.ok) throw new Error("The AI service is unavailable right now.");
+                
+                const responseText = await response.text();
+                if (responseText && responseText.length > 50) {
+                    aiText = responseText;
+                } else {
+                    throw new Error("Invalid response from Free AI API.");
                 }
+            } catch (e) {
+                console.error("Pollinations POST error:", e);
+                throw e;
             }
             
             // CLEANUPS
@@ -1179,7 +1170,7 @@ class MatchSchedule {
         const modalHeader = this.aiModal.querySelector('.ai-modal-header h2');
         if (modalHeader) modalHeader.textContent = title;
         
-        this.aiModalBody.innerHTML = content;
+        renderSafeHtml(this.aiModalBody, content);
         this.aiModal.classList.remove('hidden');
     }
 
@@ -1348,13 +1339,13 @@ class MatchSchedule {
                 <button class="btn ai-preview-btn" onclick="event.stopPropagation(); window.app.matchSchedule.fetchAIPreview(${match.id}, '${team1Data.name || team1Data.shortName}', '${team2Data.name || team2Data.shortName}')">
                     ✨ Generate AI Preview
                 </button>
+                <div id="ai-preview-content-${match.id}" class="ai-preview-content" style="display: none;">
+                    <div class="typing-indicator">Analyzing H2H, players, and match conditions...</div>
+                </div>
                 ${team1Data.players && team2Data.players ? `
                 <button type="button" class="btn-secondary" style="width:100%;margin-top:0.5rem;justify-content:center;" onclick="window.app.matchSchedule.openMatchBuilder(${match.id})">
                     🏏 Build Fantasy XI
                 </button>` : ''}
-                <div id="ai-preview-content-${match.id}" class="ai-preview-content" style="display: none;">
-                    <div class="typing-indicator">Analyzing H2H, players, and match conditions...</div>
-                </div>
             </div>
         `;
 
