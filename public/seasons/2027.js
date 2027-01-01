@@ -1,5 +1,5 @@
 // IPL 2027 squads and fixtures - Auto-updated by daily_update.py
-// Last updated: 2027-01-01 21:34:25
+// Last updated: 2027-01-01 21:41:43
 window.iplSeasons = window.iplSeasons || {};
 window.iplSeasons["2027"] = {
     "dates": "27 March – 30 May 2027",
@@ -18,8 +18,44 @@ window.iplSeasons["2027"] = {
                     "nationality": "IND"
                 },
                 {
+                    "id": "csk-34",
+                    "name": "Ayush Mhatre",
+                    "role": "batsman",
+                    "nationality": "IND"
+                },
+                {
+                    "id": "csk-27",
+                    "name": "Dewald Brevis",
+                    "role": "batsman",
+                    "nationality": "RSA"
+                },
+                {
+                    "id": "csk-8",
+                    "name": "Sarfaraz Khan",
+                    "role": "batsman",
+                    "nationality": "IND"
+                },
+                {
+                    "id": "csk-40",
+                    "name": "Nitish Rana",
+                    "role": "batsman",
+                    "nationality": "IND"
+                },
+                {
+                    "id": "csk-7",
+                    "name": "Urvil Patel",
+                    "role": "wicketkeeper",
+                    "nationality": "IND"
+                },
+                {
                     "id": "csk-3",
                     "name": "Sanju Samson",
+                    "role": "wicketkeeper",
+                    "nationality": "IND"
+                },
+                {
+                    "id": "csk-10",
+                    "name": "Kartik Sharma",
                     "role": "wicketkeeper",
                     "nationality": "IND"
                 },
@@ -30,50 +66,26 @@ window.iplSeasons["2027"] = {
                     "nationality": "IND"
                 },
                 {
-                    "id": "csk-33",
-                    "name": "Jamie Overton",
-                    "role": "all-rounder",
-                    "nationality": "ENG"
-                },
-                {
                     "id": "csk-20",
                     "name": "Anshul Kamboj",
                     "role": "bowler",
                     "nationality": "IND"
                 },
                 {
-                    "id": "csk-34",
-                    "name": "Ayush Mhatre",
-                    "role": "batsman",
-                    "nationality": "IND"
-                },
-                {
-                    "id": "csk-12",
-                    "name": "Noor Ahmad",
-                    "role": "bowler",
-                    "nationality": "AFG"
-                },
-                {
-                    "id": "csk-10",
-                    "name": "Kartik Sharma",
-                    "role": "wicketkeeper",
-                    "nationality": "IND"
-                },
-                {
-                    "id": "csk-27",
-                    "name": "Dewald Brevis",
-                    "role": "batsman",
-                    "nationality": "RSA"
-                },
-                {
-                    "id": "csk-7",
-                    "name": "Urvil Patel",
-                    "role": "wicketkeeper",
-                    "nationality": "IND"
+                    "id": "csk-33",
+                    "name": "Jamie Overton",
+                    "role": "all-rounder",
+                    "nationality": "ENG"
                 },
                 {
                     "id": "csk-35",
                     "name": "Ramakrishna Ghosh",
+                    "role": "all-rounder",
+                    "nationality": "IND"
+                },
+                {
+                    "id": "csk-9",
+                    "name": "Prashant Veer",
                     "role": "all-rounder",
                     "nationality": "IND"
                 },
@@ -84,22 +96,22 @@ window.iplSeasons["2027"] = {
                     "nationality": "AUS"
                 },
                 {
-                    "id": "csk-14",
-                    "name": "Shreyas Gopal",
+                    "id": "csk-41",
+                    "name": "Samant Jakhar",
                     "role": "all-rounder",
                     "nationality": "IND"
                 },
                 {
-                    "id": "csk-8",
-                    "name": "Sarfaraz Khan",
-                    "role": "batsman",
-                    "nationality": "IND"
+                    "id": "csk-37",
+                    "name": "Nathan Smith",
+                    "role": "all-rounder",
+                    "nationality": "NZ"
                 },
                 {
-                    "id": "csk-22",
-                    "name": "Akeal Hosein",
+                    "id": "csk-42",
+                    "name": "Daksh Kamra",
                     "role": "all-rounder",
-                    "nationality": "WI"
+                    "nationality": "IND"
                 },
                 {
                     "id": "csk-17",
@@ -114,18 +126,6 @@ window.iplSeasons["2027"] = {
                     "nationality": "IND"
                 },
                 {
-                    "id": "csk-21",
-                    "name": "Rahul Chahar",
-                    "role": "bowler",
-                    "nationality": "IND"
-                },
-                {
-                    "id": "csk-37",
-                    "name": "Nathan Smith",
-                    "role": "all-rounder",
-                    "nationality": "NZ"
-                },
-                {
                     "id": "csk-38",
                     "name": "Avesh Khan",
                     "role": "bowler",
@@ -138,28 +138,28 @@ window.iplSeasons["2027"] = {
                     "nationality": "IND"
                 },
                 {
-                    "id": "csk-40",
-                    "name": "Nitish Rana",
-                    "role": "batsman",
-                    "nationality": "IND"
+                    "id": "csk-12",
+                    "name": "Noor Ahmad",
+                    "role": "bowler",
+                    "nationality": "AFG"
                 },
                 {
-                    "id": "csk-9",
-                    "name": "Prashant Veer",
+                    "id": "csk-14",
+                    "name": "Shreyas Gopal",
                     "role": "all-rounder",
                     "nationality": "IND"
                 },
                 {
-                    "id": "csk-41",
-                    "name": "Samant Jakhar",
-                    "role": "all-rounder",
+                    "id": "csk-21",
+                    "name": "Rahul Chahar",
+                    "role": "bowler",
                     "nationality": "IND"
                 },
                 {
-                    "id": "csk-42",
-                    "name": "Daksh Kamra",
+                    "id": "csk-22",
+                    "name": "Akeal Hosein",
                     "role": "all-rounder",
-                    "nationality": "IND"
+                    "nationality": "WI"
                 }
             ]
         },
