@@ -1503,6 +1503,15 @@ body::before {
     color: var(--color-text-secondary);
 }
 
+/* Season Switch */
+.season-switch {
+    display: flex;
+    gap: var(--spacing-md);
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: var(--spacing-lg) 0;
+}
+
 /* Match Filters */
 .match-filters {
     display: flex;
@@ -1512,7 +1521,8 @@ body::before {
     flex-wrap: wrap;
 }
 
-.filter-tab {
+.filter-tab,
+.season-tab {
     padding: var(--spacing-sm) var(--spacing-xl);
     background: var(--color-surface);
     border: 1px solid var(--glass-border);
@@ -1525,13 +1535,15 @@ body::before {
     transition: all 0.3s ease;
 }
 
-.filter-tab:hover {
+.filter-tab:hover,
+.season-tab:hover {
     background: var(--color-surface-hover);
     border-color: var(--color-accent-blue);
     color: var(--color-text-primary);
 }
 
-.filter-tab.active {
+.filter-tab.active,
+.season-tab.active {
     background: var(--gradient-primary);
     border-color: var(--color-accent-purple);
     color: white;

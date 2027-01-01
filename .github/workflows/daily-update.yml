@@ -1,4 +1,4 @@
-name: IPL 2026 Daily Auto-Update
+name: IPL Daily Auto-Update
 
 on:
   # schedule:
@@ -40,8 +40,8 @@ jobs:
         git config --global user.name "github-actions[bot]"
         git config --global user.email "github-actions[bot]@users.noreply.github.com"
         
-        # Check if matches.js, matches.json, data.js, or data.json changed
-        git add public/matches.js matches.json public/data.js data.json
+        # Check if the season's files changed
+        git add seasons public/seasons
         
         if git diff --staged --quiet; then
           echo "No changes to commit."

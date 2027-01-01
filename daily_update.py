@@ -1,9 +1,9 @@
 """
-IPL 2026 Daily Auto-Updater
-============================
+IPL Daily Auto-Updater
+======================
 - Updates squads, fixtures, results and playoff teams from Wikipedia
 - Auto-updates match statuses (completed / live / upcoming)
-- Writes updated data back to data.js and matches.js
+- Writes the current season to seasons/<year>.json and public/seasons/<year>.js
 - Also pushes to Firebase Realtime Database (optional, skipped gracefully if auth fails)
 
 Schedule: Run daily via Windows Task Scheduler (setup_auto_update.ps1)
@@ -47,16 +47,13 @@ except ImportError:
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
-DATA_JS       = os.path.join(BASE_DIR, "public", "data.js")
-MATCHES_JS    = os.path.join(BASE_DIR, "public", "matches.js")
-DATA_JSON     = os.path.join(BASE_DIR, "data.json")
-MATCHES_JSON  = os.path.join(BASE_DIR, "matches.json")
-
-# Everything comes from Wikipedia's season pages (update SEASON each year)
-SEASON      = "2026"
+# Everything comes from Wikipedia's season pages (the README says what to change each year).
+# Only this season is updated. 2026 is finished, and stays in data.js and matches.js.
+SEASON      = "2027"
+SEASON_JSON = os.path.join(BASE_DIR, "seasons", f"{SEASON}.json")
+SEASON_JS   = os.path.join(BASE_DIR, "public", "seasons", f"{SEASON}.js")
 WIKI_API    = "https://en.wikipedia.org/w/api.php"
 WIKI_PAGE   = f"{SEASON} Indian Premier League"
-MIN_MATCHES = 70  # the league stage alone; fewer means the page could not be read
 MIN_PLAYERS = 18  # smallest squad the IPL allows
 IST         = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
 
@@ -168,9 +165,10 @@ def player_role(player: dict, leads: dict) -> str:
 
 def fetch_squads(stored_teams: list) -> list | None:
     """
-    Current squads, or None if they cannot be read.
-    Known players keep their stored id and role. The roles in data.json were checked against
-    several sources, so correct a wrong one there; only new players are looked up.
+    Current squads, or None if they cannot be read. A team whose page is missing or
+    incomplete keeps its stored squad: these pages are only written as the season nears.
+    Known players keep their stored id and role. The roles in the season's json file were
+    checked against several sources, so correct a wrong one there; only new players are looked up.
     """
     log.info("[NET] Fetching squads from Wikipedia...")
     configs = {cfg["id"]: (name, cfg) for name, cfg in reversed(TEAM_CONFIG.items())}
@@ -178,13 +176,15 @@ def fetch_squads(stored_teams: list) -> list | None:
         titles = {team_id: f"{SEASON} {name} season" for team_id, (name, _) in configs.items()}
         pages = wiki_pages(list(titles.values()))
         squads = {team_id: parse_squad(pages.get(title, "")) for team_id, title in titles.items()}
-        short = [team_id for team_id, players in squads.items() if len(players) < MIN_PLAYERS]
-        if short:
-            log.warning(f"[WARN] Could not read the squads of: {', '.join(short)}")
+        stored = {t["id"]: t for t in stored_teams}
+        unread = sorted(team_id for team_id, players in squads.items() if len(players) < MIN_PLAYERS)
+        if unread:
+            log.info(f"[INFO] No squad on Wikipedia yet, keeping the stored one: {', '.join(unread)}")
+        if any(team_id not in stored for team_id in unread):
             return None
         known = {(t["id"], p["name"]): p for t in stored_teams for p in t["players"]}
         new_pages = {p["page"] for team_id, players in squads.items() for p in players
-                     if p["page"] and (team_id, p["name"]) not in known}
+                     if p["page"] and team_id not in unread and (team_id, p["name"]) not in known}
         leads = wiki_pages(sorted(new_pages), lead_only=True)
     except Exception as e:
         log.warning(f"[WARN] Could not fetch the squads: {e}")
@@ -192,6 +192,9 @@ def fetch_squads(stored_teams: list) -> list | None:
 
     teams = []
     for team_id in sorted(configs):
+        if team_id in unread:
+            teams.append(stored[team_id])
+            continue
         name, cfg = configs[team_id]
         next_number = max((int(p["id"].split("-")[1]) for (t, _), p in known.items() if t == team_id), default=0) + 1
         players = []
@@ -204,6 +207,10 @@ def fetch_squads(stored_teams: list) -> list | None:
                 "nationality": player["nationality"],
             })
             next_number += not old
+        before = {p["name"] for p in stored.get(team_id, {"players": []})["players"]}
+        after = {p["name"] for p in players}
+        if before and before != after:
+            log.info(f"   [SQUAD] {team_id}: in {sorted(after - before)}, out {sorted(before - after)}")
         teams.append({"id": team_id, "name": name, "shortName": cfg["shortName"],
                       "color": cfg["color"], "logo": cfg["logo"], "players": players})
     log.info(f"[OK] {len(teams)} squads, {sum(len(t['players']) for t in teams)} players.")
@@ -262,7 +269,7 @@ def parse_schedule(wikitext: str) -> list:
         label = _plain(fields.get("round", ""))
         league = label.startswith("Match")
         match = {
-            "id": number,
+            "id": int(SEASON) * 1000 + number,  # votes and saved teams use it, so it must differ every season
             "matchNumber": number,
             "date": "{}-{:0>2}-{:0>2}".format(*date.groups()),
             "time": _plain(fields.get("time", "")) or "19:30",
@@ -281,30 +288,40 @@ def parse_schedule(wikitext: str) -> list:
     return matches
 
 
-def fetch_schedule() -> list | None:
-    """Fixtures, results and playoff teams from Wikipedia, or None if unavailable."""
+def fetch_schedule(stored_matches: list) -> tuple:
+    """
+    (matches, dates) from Wikipedia: fixtures, results and playoff teams, and the season's
+    start and end as text. Either is None if it is unavailable.
+    """
     log.info("[NET] Fetching fixtures and results from Wikipedia...")
     try:
-        matches = parse_schedule(wiki_pages([WIKI_PAGE])[WIKI_PAGE])
+        page = wiki_pages([WIKI_PAGE])[WIKI_PAGE]
+        matches = parse_schedule(page)
     except Exception as e:
         log.warning(f"[WARN] Could not fetch the schedule: {e}")
-        return None
+        return None, None
 
-    if len(matches) < MIN_MATCHES:
-        log.warning(f"[WARN] Only {len(matches)} matches found - keeping the existing schedule.")
-        return None
+    field = re.search(r"^\|[ \t]*dates[ \t]*=(.*)$", page, flags=re.M)
+    dates = (_plain(field.group(1)) if field else "") or None
+    if not matches and not stored_matches:
+        log.info("[INFO] The fixtures have not been published yet.")
+        return None, dates
+    # The BCCI may publish the fixtures in parts, so the list can grow but never shrink
+    if len(matches) < len(stored_matches):
+        log.warning(f"[WARN] Only {len(matches)} matches found - keeping the existing {len(stored_matches)}.")
+        return None, dates
     log.info(f"[OK] {len(matches)} matches, {sum('result' in m for m in matches)} with results.")
-    return matches
+    return matches, dates
 
 
-def load_json(path: str, key: str) -> list:
-    """The last saved teams or matches."""
+def load_season() -> dict:
+    """The season as last saved."""
     try:
-        with open(path, "r", encoding="utf-8") as f:
-            return json.load(f)[key]
+        with open(SEASON_JSON, "r", encoding="utf-8") as f:
+            return json.load(f)
     except Exception as e:
-        log.warning(f"[WARN] Could not read {os.path.basename(path)}: {e}")
-        return []
+        log.warning(f"[WARN] Could not read {os.path.basename(SEASON_JSON)}: {e}")
+        return {"dates": "", "teams": [], "matches": []}
 
 
 def update_match_statuses(matches: list) -> list:
@@ -344,63 +361,28 @@ def update_match_statuses(matches: list) -> list:
 
 
 # ---------------------------------------------------------------------------
-# Part 3: Write updated data.js and matches.js
+# Part 3: Write the season's files
 # ---------------------------------------------------------------------------
 
-def write_data_js(teams: list):
-    """Write updated teams back to data.js."""
-    teams_js = json.dumps(teams, indent=4, ensure_ascii=False)
-
-    content = f"""// IPL 2026 Teams and Players Data - Auto-updated by daily_update.py
+def write_season(season: dict):
+    """Write the season for the site, and a json copy for this script."""
+    content = f"""// IPL {SEASON} squads and fixtures - Auto-updated by daily_update.py
 // Last updated: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
-const iplData = {{
-    teams: {teams_js}
-}};
-
-// Role display names
-const roleNames = {{
-    'batsman': 'Batsman',
-    'bowler': 'Bowler',
-    'all-rounder': 'All-Rounder',
-    'wicketkeeper': 'Wicketkeeper'
-}};
+window.iplSeasons = window.iplSeasons || {{}};
+window.iplSeasons["{SEASON}"] = {json.dumps(season, indent=4, ensure_ascii=False)};
 """
-    with open(DATA_JS, "w", encoding="utf-8") as f:
-        f.write(content)
-
-    # Also keep a json copy
-    with open(DATA_JSON, "w", encoding="utf-8") as f:
-        json.dump({"teams": teams}, f, indent=2, ensure_ascii=False)
-
-    log.info(f"[OK] data.js written ({len(teams)} teams).")
-
-
-def write_matches_js(matches: list):
-    """Write updated matches back to matches.js."""
-    matches_js = json.dumps(matches, indent=8, ensure_ascii=False)
-
-    content = f"""// IPL 2026 Match Schedule - Auto-updated by daily_update.py
-// Last updated: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
-
-const iplMatches = {{
-    matches: {matches_js}
-}};
-"""
-    with open(MATCHES_JS, "w", encoding="utf-8") as f:
-        f.write(content)
-
-    # Also keep a json copy
-    with open(MATCHES_JSON, "w", encoding="utf-8") as f:
-        json.dump({"matches": matches}, f, indent=2, ensure_ascii=False)
-
-    log.info(f"[OK] matches.js written ({len(matches)} matches).")
+    for path, text in ((SEASON_JS, content), (SEASON_JSON, json.dumps(season, indent=2, ensure_ascii=False) + "\n")):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+    log.info(f"[OK] {SEASON} written ({len(season['teams'])} teams, {len(season['matches'])} matches).")
 
 
 # ---------------------------------------------------------------------------
 # Part 4: Optional Firebase push
 # ---------------------------------------------------------------------------
 
-def push_to_firebase(teams: list, matches: list):
+def push_to_firebase(season: dict):
     try:
         import firebase_admin
         from firebase_admin import credentials, db as rtdb
@@ -419,11 +401,11 @@ def push_to_firebase(teams: list, matches: list):
             firebase_admin.initialize_app(cred, {"databaseURL": DATABASE_URL})
 
         # Convert lists to dicts keyed by id
-        teams_dict   = {t["id"]: t for t in teams}
-        matches_dict = {str(m["id"]): m for m in matches}
-
-        rtdb.reference("teams").set(teams_dict)
-        rtdb.reference("matches").set(matches_dict)
+        rtdb.reference(f"seasons/{SEASON}").set({
+            "dates": season["dates"],
+            "teams": {t["id"]: t for t in season["teams"]},
+            "matches": {str(m["id"]): m for m in season["matches"]},
+        })
         rtdb.reference("metadata/last_updated").set(str(datetime.datetime.now()))
         log.info("[OK] Firebase Realtime Database updated.")
 
@@ -439,23 +421,25 @@ def push_to_firebase(teams: list, matches: list):
 
 def main():
     log.info("=" * 60)
-    log.info("IPL 2026 Daily Update - Starting")
+    log.info(f"IPL {SEASON} Daily Update - Starting")
     log.info(f"   Time: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     log.info("=" * 60)
 
     # Use the latest data, or the last saved copy of whatever cannot be fetched.
     # Files are only rewritten when something changed.
-    teams = fetch_squads(load_json(DATA_JSON, "teams")) or load_json(DATA_JSON, "teams")
-    if teams != load_json(DATA_JSON, "teams"):
-        write_data_js(teams)
-
-    matches = update_match_statuses(fetch_schedule() or load_json(MATCHES_JSON, "matches"))
-    if matches != load_json(MATCHES_JSON, "matches"):
-        write_matches_js(matches)
+    stored = load_season()
+    matches, dates = fetch_schedule(stored["matches"])
+    season = {
+        "dates": dates or stored["dates"],
+        "teams": fetch_squads(stored["teams"]) or stored["teams"],
+        "matches": update_match_statuses(matches or stored["matches"]),
+    }
+    if season != load_season():
+        write_season(season)
 
     # --- Firebase push (optional) ---
-    if teams and matches:
-        push_to_firebase(teams, matches)
+    if season["teams"]:
+        push_to_firebase(season)
 
     log.info("=" * 60)
     log.info("[DONE] Daily update complete.")

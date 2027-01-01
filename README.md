@@ -12,7 +12,8 @@ A modern, interactive web application for building and managing IPL (Indian Prem
     *   Drag and drop interface (implied).
     *   **Rule Validation:** Enforces 11-player limit and maximum 4 overseas players rule.
     *   **Impact Player:** Dedicated slot for the Impact Player rule.
-*   **Match Schedule:** View the full 2026 IPL fixture list with filtering (League, Playoffs, Upcoming).
+*   **Match Schedule:** View the IPL fixture list with filtering (League, Playoffs, Upcoming).
+*   **Seasons:** Switch between IPL 2027 and IPL 2026. Saved squads open with the season they were built for.
 *   **Fantasy Match Builder:** Create fantasy lineups for specific head-to-head matches.
 *   **User Accounts:**
     *   **Google Sign-In:** Secure authentication powered by Firebase.
@@ -64,8 +65,15 @@ Everything in `public/` is published to the live site. Nothing outside it is, so
 *   `public/match-builder.js`: Logic for the Fantasy Match Builder feature.
 *   `public/saved-squads.js`: Handles loading/saving from Firebase Realtime DB.
 *   `public/auth.js`: Manages Google Sign-In and User Session.
-*   `public/data.js`, `public/matches.js`: Player, team and match data.
-*   `daily_update.py`: Refreshes the squads, fixtures and results. To also update the live database, save a Firebase service account key as `service-account.json` in the project root (git ignores it). The live site picks up database changes by itself, so there is no need to deploy after an update.
+*   `public/seasons/2027.js`: The current season's squads, fixtures and results. `seasons/2027.json` is the copy the updater works from.
+*   `public/data.js`, `public/matches.js`: IPL 2026, which is finished and no longer updated.
+*   `daily_update.py`: Refreshes the current season's squads, fixtures and results. To also update the live database, save a Firebase service account key as `service-account.json` in the project root (git ignores it). The live site picks up database changes by itself, so there is no need to deploy after an update.
+
+### Adding the next season
+
+1.  Copy `seasons/2027.json` to the new year, empty its `matches` list, and update the squads.
+2.  Change `SEASON` in `daily_update.py`, then run it. It writes `public/seasons/<year>.js`.
+3.  Add a `<script>` tag for that file in `public/index.html`, next to the 2027 one, and deploy. The site opens on the newest season.
 
 ## 🤝 Contributing
 

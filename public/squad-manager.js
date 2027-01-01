@@ -52,6 +52,7 @@ class SquadManager {
             const squad = {
                 id: newSquadRef.key,
                 name: squadData.name,
+                season: squadData.season,
                 teamId: squadData.teamId,
                 teamName: squadData.teamName,
                 teamColor: squadData.teamColor,

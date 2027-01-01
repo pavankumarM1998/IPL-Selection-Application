@@ -18,6 +18,10 @@
         "userId"
       ]
     },
+    "seasons": {
+      ".read": true,
+      ".write": false
+    },
     "teams": {
       ".read": true,
       ".write": false

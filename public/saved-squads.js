@@ -101,6 +101,11 @@ class SavedSquadsScreen {
         }
     }
 
+    // Squads saved before there was a choice of season are from 2026
+    seasonOf(squad) {
+        return squad.season || '2026';
+    }
+
     createSquadCard(squad) {
         const card = document.createElement('div');
         card.className = 'squad-card';
@@ -123,7 +128,7 @@ class SavedSquadsScreen {
                      onerror="this.style.display='none'">
                 <div class="squad-info">
                     <h3>${squad.name}</h3>
-                    <div class="squad-team-name">${squad.teamName}</div>
+                    <div class="squad-team-name">${squad.teamName} • IPL ${this.seasonOf(squad)}</div>
                 </div>
             </div>
             <div class="squad-meta">
@@ -162,7 +167,10 @@ class SavedSquadsScreen {
     }
 
     createFantasyCard(team) {
-        const match = this.app.matches.matches.find(m => MatchTeamBuilder.isForMatch(team, m));
+        // Match ids differ between seasons, so at most one season has this match
+        const findMatch = season => this.app.seasons[season].matches.find(m => MatchTeamBuilder.isForMatch(team, m));
+        const season = Object.keys(this.app.seasons).find(findMatch);
+        const match = season && findMatch(season);
         const card = document.createElement('div');
         card.className = 'squad-card fantasy-card';
         card.innerHTML = `
@@ -175,12 +183,15 @@ class SavedSquadsScreen {
         `;
         card.querySelector('h3').textContent = team.matchName;
         card.querySelector('.squad-team-name').textContent = match
-            ? `${match.description || `Match ${match.matchNumber}`} • ${new Date(`${match.date}T00:00:00`).toLocaleDateString()}`
+            ? `IPL ${season} • ${match.description || `Match ${match.matchNumber}`} • ${new Date(`${match.date}T00:00:00`).toLocaleDateString()}`
             : 'This fixture is no longer in the schedule';
         card.querySelector('.squad-date').textContent = `👥 ${Object.values(team.squad || {}).filter(Boolean).map(p => p.name).join(', ')}`;
 
         const openBtn = card.querySelector('.open-fantasy-btn');
-        if (match) openBtn.addEventListener('click', () => new MatchTeamBuilder(this.app, match, team.squad).show());
+        if (match) openBtn.addEventListener('click', () => {
+            this.app.setSeason(season);
+            new MatchTeamBuilder(this.app, match, team.squad).show();
+        });
         else openBtn.remove();
 
         card.querySelector('.delete-fantasy-btn').addEventListener('click', async () => {
@@ -197,12 +208,14 @@ class SavedSquadsScreen {
     }
 
     loadSquad(squad) {
-        // Find the team
-        const team = this.app.data.teams.find(t => t.id === squad.teamId);
+        // Find the team, in the season the squad was built for
+        const season = this.seasonOf(squad);
+        const team = this.app.seasons[season]?.teams.find(t => t.id === squad.teamId);
         if (!team) {
             alert('Team not found!');
             return;
         }
+        this.app.setSeason(season);
 
         // Load the team and players
         this.app.teamSelector.selectTeam(team);

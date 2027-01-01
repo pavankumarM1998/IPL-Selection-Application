@@ -63,20 +63,9 @@ class TeamSelector {
         const teamsGrid = document.getElementById('teamsGrid');
         teamsGrid.innerHTML = '';
 
-        // DEBUG: Visible Check
-        if (typeof iplData === 'undefined') {
-            teamsGrid.innerHTML = '<div style="color:red; font-size:20px; text-align:center; grid-column:1/-1;">ERROR: iplData variable is undefined. data.js failed to load.</div>';
+        if (this.app.data.teams.length === 0) {
+            teamsGrid.innerHTML = '<div style="color:red; font-size:20px; text-align:center; grid-column:1/-1;">The teams could not be loaded. Please refresh the page.</div>';
             return;
-        }
-
-        if (!this.app.data || !this.app.data.teams || this.app.data.teams.length === 0) {
-            // Try to recover from iplData directly if app.data is empty
-            if (iplData && iplData.teams) {
-                this.app.data = iplData;
-            } else {
-                teamsGrid.innerHTML = '<div style="color:red; font-size:20px; text-align:center; grid-column:1/-1;">NO TEAMS DATA FOUND. <br> Please check data.js</div>';
-                return;
-            }
         }
 
         try {
@@ -89,9 +78,6 @@ class TeamSelector {
                 }
             });
 
-            if (this.app.data.teams.length === 0) {
-                teamsGrid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:2rem;">No teams found.</div>';
-            }
         } catch (e) {
             console.error("Critical Render Error", e);
             teamsGrid.innerHTML = `<div style="color:red">Render Error: ${e.message}</div>`;
@@ -147,7 +133,7 @@ class TeamSelector {
 
         if (document.getElementById('homeScreen')) document.getElementById('homeScreen').style.display = 'none';
 
-        document.getElementById('headerSubtitle').textContent = this.selectedTeam.name;
+        document.getElementById('headerSubtitle').textContent = `${this.selectedTeam.name} • IPL ${this.app.season}`;
         document.getElementById('teamNameTitle').textContent = `${this.selectedTeam.shortName} Players`;
 
         // Add header buttons
@@ -211,6 +197,7 @@ class TeamSelector {
                 try {
                     const squadData = {
                         name: squadName,
+                        season: this.app.season,
                         teamId: this.selectedTeam.id,
                         teamName: this.selectedTeam.name,
                         teamColor: this.selectedTeam.color,
@@ -982,7 +969,7 @@ class MatchSchedule {
         if (savedSquadsScreen) { savedSquadsScreen.classList.add('hidden'); savedSquadsScreen.style.display = 'none'; }
         document.getElementById('matchBuilderScreen').classList.add('hidden');
 
-        document.getElementById('headerSubtitle').textContent = 'IPL 2026 Schedule';
+        document.getElementById('headerSubtitle').textContent = `IPL ${this.app.season} Schedule`;
 
         // Update navigation buttons
         const navTeamsBtn = document.getElementById('navTeamsBtn');
@@ -1017,6 +1004,11 @@ class MatchSchedule {
 
     async renderMatches() {
         const matchesList = document.getElementById('matchesList');
+        const renderId = this.renderId = (this.renderId || 0) + 1;
+        if (this.app.matches.matches.length === 0) {
+            this.renderNoFixtures(matchesList);
+            return;
+        }
         matchesList.innerHTML = '<div class="pred-loading"><div class="pred-loading-spinner"></div><p>Loading matches…</p></div>';
 
         // Filter matches
@@ -1051,6 +1043,8 @@ class MatchSchedule {
             allMatchData = await Promise.all(
                 upcomingInView.map(m => this._fetchMatchPrediction(m.id))
             );
+            // Another season or filter was chosen while the votes were loading
+            if (renderId !== this.renderId) return;
         }
 
         matchesList.innerHTML = '';
@@ -1077,6 +1071,18 @@ class MatchSchedule {
         }
     }
 
+    // A season whose fixtures have not been announced
+    renderNoFixtures(matchesList) {
+        const { dates } = this.app.data;
+        matchesList.innerHTML = `
+            <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: var(--color-text-secondary);">
+                <p style="font-size: 1.2rem; margin-bottom: 1rem;">🗓️ The IPL ${this.app.season} fixtures haven't been announced yet</p>
+                ${dates ? `<p>Season dates: ${dates}</p>` : ''}
+                <p>In the meantime, pick a team and build your Playing XI from the new squads.</p>
+            </div>
+        `;
+    }
+
     async fetchAIPreview(matchId, team1Name, team2Name) {
         const contentDiv = document.getElementById(`ai-preview-content-${matchId}`);
         const btn = contentDiv ? contentDiv.previousElementSibling : null;
@@ -1094,7 +1100,7 @@ class MatchSchedule {
         btn.disabled = true;
 
         try {
-            const prompt = `You are an expert IPL cricket analyst. Provide a comprehensive match analysis for the upcoming IPL 2026 match between ${team1Name} and ${team2Name}.
+            const prompt = `You are an expert IPL cricket analyst. Provide a comprehensive match analysis for the upcoming IPL ${this.app.season} match between ${team1Name} and ${team2Name}.
             
             Please include these specific sections using HTML formatting (<strong>, <br>, <ul>, <li>):
             
@@ -1358,8 +1364,11 @@ class MatchSchedule {
     async openMatchBuilder(matchId) {
         const match = this.app.matches.matches.find(m => m.id === matchId);
         if (!match) return;
+        const season = this.app.season;
         try {
             const saved = (await window.squadManager.loadFantasyTeams()).find(t => MatchTeamBuilder.isForMatch(t, match));
+            // Use the match's own squads, even if the season was switched while loading
+            if (this.app.season !== season) this.app.setSeason(season);
             new MatchTeamBuilder(this.app, match, saved ? saved.squad : []).show();
         } catch (error) {
             // Opening an empty builder here could lead to a saved team being overwritten
@@ -1661,19 +1670,48 @@ window.onerror = function (msg, url, line, col, error) {
 class App {
     constructor() {
         this.app = this; // Self-reference for compatibility
-        this.data = { teams: [] };
-        this.matches = { matches: [] };
+
+        // Every season's built-in copy: { dates, teams, matches }.
+        // Finished seasons never change; the current one is also read live from Firebase.
+        this.seasons = { ...window.iplSeasons };
+        if (typeof iplData !== 'undefined' && typeof iplMatches !== 'undefined') {
+            this.seasons['2026'] = { teams: iplData.teams, matches: iplMatches.matches };
+        }
+        this.currentSeason = Object.keys(this.seasons).sort().pop();
+        this.season = this.currentSeason; // the season on screen
 
         // Direct Initialization
         this.initDirect();
     }
 
-    initDirect() {
-        // Check if iplData is available globally
-        if (typeof iplData === 'undefined') {
-            console.error("❌ CRITICAL: iplData is undefined in initDirect!");
-        }
+    // The season on screen, as app.data.teams and app.matches.matches
+    get data() { return this.seasons[this.season] || { teams: [], matches: [] }; }
+    get matches() { return this.data; }
 
+    setSeason(season) {
+        this.season = season;
+        this.renderSeasonSwitches();
+        const isShown = id => !document.getElementById(id).classList.contains('hidden');
+        if (isShown('homeScreen')) this.teamSelector.showHomeScreen();
+        if (isShown('matchesScreen')) this.matchSchedule.showMatchesScreen();
+    }
+
+    renderSeasonSwitches() {
+        document.querySelectorAll('.season-switch').forEach(container => {
+            container.innerHTML = '';
+            Object.keys(this.seasons).sort().reverse().forEach(season => {
+                const tab = document.createElement('button');
+                tab.type = 'button';
+                tab.className = `season-tab ${season === this.season ? 'active' : ''}`;
+                tab.setAttribute('aria-pressed', season === this.season);
+                tab.textContent = `IPL ${season}`;
+                tab.addEventListener('click', () => this.setSeason(season));
+                container.appendChild(tab);
+            });
+        });
+    }
+
+    initDirect() {
         // 1. Load Data from Firebase with Fallback
         this.loadData();
     }
@@ -1696,11 +1734,7 @@ class App {
         const firebasePromise = (async () => {
             try {
                 if (typeof firebaseDB === 'undefined') throw new Error("Firebase DB not init");
-                const [teamsSnapshot, matchesSnapshot] = await Promise.all([
-                    firebaseDB.ref('teams').once('value'),
-                    firebaseDB.ref('matches').once('value')
-                ]);
-                return { teams: teamsSnapshot.val(), matches: matchesSnapshot.val() };
+                return (await firebaseDB.ref(`seasons/${this.currentSeason}`).once('value')).val();
             } catch (e) {
                 return null;
             }
@@ -1719,8 +1753,6 @@ class App {
             }
         } catch (error) {
             console.warn("⚠️ Using Local Data Fallback (Firebase slow/failed)", error);
-            if (typeof iplData !== 'undefined') this.data = iplData;
-            if (typeof iplMatches !== 'undefined') this.matches = iplMatches;
 
             // Firebase may only be slow: switch to the live data when it arrives
             firebasePromise.then(late => {
@@ -1735,21 +1767,25 @@ class App {
         this.initializeApp();
     }
 
+    // Replace the built-in copy of the current season with the live one
     useFirebaseData(result) {
         const teams = Object.values(result.teams).map(team => ({
             ...team,
             players: Object.values(team.players || {}).filter(Boolean)
         }));
-        this.data = { teams };
+        const season = { ...this.seasons[this.currentSeason], teams };
+        if (result.dates) season.dates = result.dates;
         if (result.matches) {
-            this.matches = { matches: Object.values(result.matches).filter(Boolean).sort((a, b) => a.id - b.id) };
+            season.matches = Object.values(result.matches).filter(Boolean).sort((a, b) => a.id - b.id);
         }
+        this.seasons[this.currentSeason] = season;
         console.log(`✅ Loaded ${teams.length} teams from Firebase`);
     }
 
     // Everything the lists show, to tell whether new data needs a redraw
     dataFingerprint() {
         return JSON.stringify([
+            this.data.dates,
             this.data.teams.map(t => [t.id, t.name, t.players.map(p => [p.id, p.name, p.role, p.nationality])]),
             this.matches.matches.map(m => [m.id, m.date, m.time, m.venue, m.team1, m.team2, m.status,
                 m.result && [m.result.team1Score, m.result.team2Score, m.result.summary, m.result.potm]])
@@ -1768,6 +1804,7 @@ class App {
             this.teamSelector = new TeamSelector(this);
             this.matchSchedule = new MatchSchedule(this);
             this.setupNavigation();
+            this.renderSeasonSwitches();
 
             // Force Show Home
             this.teamSelector.showHomeScreen();
