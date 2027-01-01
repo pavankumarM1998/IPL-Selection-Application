@@ -14,7 +14,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=prediction_v41">
+    <link rel="stylesheet" href="styles.css?v=prediction_v42">
 
 </head>
 
@@ -131,7 +131,7 @@
             <div class="home-header">
                 <h2>Select Your Team</h2>
                 <p>Choose a team to build your Playing XI</p>
-                <div class="season-switch" role="group" aria-label="Season"></div>
+                <label class="season-picker">Season <select class="season-select"></select></label>
             </div>
             <div class="teams-grid" id="teamsGrid">
                 <!-- Teams will be populated by JavaScript -->
@@ -346,7 +346,7 @@
 
                 <!-- Matches Panel -->
                 <div id="fixturesPanel" class="matches-panel active-panel">
-                    <div class="season-switch" role="group" aria-label="Season"></div>
+                    <label class="season-picker">Season <select class="season-select"></select></label>
                     <!-- Filter Tabs -->
                     <div class="match-filters">
                         <button class="filter-tab active" data-filter="all">All Matches</button>
@@ -408,6 +408,6 @@
     <script src="squad-manager.js?v=43"></script>
     <script src="saved-squads.js?v=43"></script>
     <script src="match-builder.js?v=42"></script>
-    <script src="app.js?v=44"></script>
+    <script src="app.js?v=45"></script>
 </body>
 </html>

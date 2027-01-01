@@ -1690,24 +1690,18 @@ class App {
 
     setSeason(season) {
         this.season = season;
-        this.renderSeasonSwitches();
+        this.renderSeasonSelects();
         const isShown = id => !document.getElementById(id).classList.contains('hidden');
         if (isShown('homeScreen')) this.teamSelector.showHomeScreen();
         if (isShown('matchesScreen')) this.matchSchedule.showMatchesScreen();
     }
 
-    renderSeasonSwitches() {
-        document.querySelectorAll('.season-switch').forEach(container => {
-            container.innerHTML = '';
-            Object.keys(this.seasons).sort().reverse().forEach(season => {
-                const tab = document.createElement('button');
-                tab.type = 'button';
-                tab.className = `season-tab ${season === this.season ? 'active' : ''}`;
-                tab.setAttribute('aria-pressed', season === this.season);
-                tab.textContent = `IPL ${season}`;
-                tab.addEventListener('click', () => this.setSeason(season));
-                container.appendChild(tab);
-            });
+    // Fill the season dropdowns, newest first, with the season on screen selected
+    renderSeasonSelects() {
+        document.querySelectorAll('.season-select').forEach(select => {
+            select.replaceChildren(...Object.keys(this.seasons).sort().reverse()
+                .map(season => new Option(`IPL ${season}`, season, false, season === this.season)));
+            select.onchange = () => this.setSeason(select.value);
         });
     }
 
@@ -1804,7 +1798,7 @@ class App {
             this.teamSelector = new TeamSelector(this);
             this.matchSchedule = new MatchSchedule(this);
             this.setupNavigation();
-            this.renderSeasonSwitches();
+            this.renderSeasonSelects();
 
             // Force Show Home
             this.teamSelector.showHomeScreen();
