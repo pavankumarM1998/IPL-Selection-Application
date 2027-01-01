@@ -17,6 +17,11 @@ service cloud.firestore {
     }
 
     match /predictions/{matchId} {
+      // Guests cannot vote: each new guest session is a new user
+      function canVote() {
+        return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous';
+      }
+
       // A vote is one batch: it creates the caller's own vote, once, and adds
       // exactly 1 to that team's total. Any other change to the totals is refused.
       function countsOwnFirstVote() {
@@ -31,12 +36,12 @@ service cloud.firestore {
       }
 
       allow read: if true;
-      allow create, update: if request.auth != null && countsOwnFirstVote();
+      allow create, update: if canVote() && countsOwnFirstVote();
 
       match /userVotes/{userId} {
         allow read: if request.auth != null && request.auth.uid == userId;
         // Create only: a vote cannot be changed or deleted, so it counts once
-        allow create: if request.auth != null && request.auth.uid == userId
+        allow create: if canVote() && request.auth.uid == userId
                       && request.resource.data.keys().hasOnly(['team', 'timestamp'])
                       && request.resource.data.team in ['team1', 'team2'];
       }
