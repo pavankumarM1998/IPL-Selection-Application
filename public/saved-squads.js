@@ -26,7 +26,15 @@ class SavedSquadsScreen {
         document.getElementById('homeScreen').classList.add('hidden');
         document.getElementById('teamBuilderScreen').classList.add('hidden');
         document.getElementById('matchesScreen').classList.add('hidden');
+        document.getElementById('matchBuilderScreen').classList.add('hidden');
         document.getElementById('savedSquadsScreen').classList.remove('hidden');
+
+        // Swap the builder buttons (Save, Export...) back to the main navigation
+        const mainNav = document.getElementById('mainNav');
+        const builderActions = document.getElementById('builderActions');
+        mainNav.classList.remove('hidden');
+        mainNav.style.display = 'flex';
+        builderActions.classList.add('hidden');
 
         // Update header
         document.getElementById('headerSubtitle').textContent = 'My Saved Squads';
@@ -109,7 +117,7 @@ class SavedSquadsScreen {
             </div>
             <div class="squad-meta">
                 <span class="squad-date">📅 ${createdDate}</span>
-                <span class="squad-date">👥 ${playersCount} players</span>
+                <span class="squad-date">👥 ${playersCount} players${squad.impactPlayer ? ' + impact' : ''}</span>
             </div>
             <div class="squad-actions" style="margin-top: 1rem;">
                 <button class="btn-secondary btn-sm load-squad-btn" data-squad-id="${squad.id}">
@@ -152,13 +160,11 @@ class SavedSquadsScreen {
 
         // Load the team and players
         this.app.teamSelector.selectTeam(team);
-        this.app.teamSelector.selectedPlayers = squad.players;
+        // Slots 0-10 are the Playing XI, slot 11 is the impact player
+        this.app.teamSelector.selectedPlayers = [...squad.players.slice(0, 11), squad.impactPlayer || null];
         this.app.teamSelector.renderPlayingXI();
         this.app.teamSelector.updatePlayerAvailability();
         this.app.teamSelector.updateStats();
-
-        // Hide saved squads screen
-        this.hide();
     }
 
     async deleteSquad(squadId) {

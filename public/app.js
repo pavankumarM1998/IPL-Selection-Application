@@ -215,13 +215,14 @@ class TeamSelector {
                         teamName: this.selectedTeam.name,
                         teamColor: this.selectedTeam.color,
                         teamLogo: this.selectedTeam.logo,
-                        players: playingXI // USE VALIDATED ARRAY (exactly 11)
+                        players: playingXI, // USE VALIDATED ARRAY (exactly 11)
+                        impactPlayer: this.selectedPlayers[11]
                     };
 
                     await window.squadManager.saveSquad(squadData);
 
                     // Show success and redirect
-                    this.showToast(`✅ Squad "${squadName}" saved!`, 'success');
+                    this.app.showToast(`✅ Squad "${squadName}" saved!`, 'success');
 
                     // Switch to Saved Squads screen
                     if (window.savedSquadsScreen) {
@@ -590,7 +591,7 @@ class TeamSelector {
             if (this.selectedPlayers[slotIndex] && this.selectedPlayers[slotIndex].id === playerId) {
                 return;
             }
-            this.showToast('⚠️ Player already in team', 'warning');
+            this.app.showToast('⚠️ Player already in team', 'warning');
             return;
         }
 
@@ -860,7 +861,7 @@ class TeamSelector {
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
 
-            this.showToast('✅ Squad Text Exported!', 'success');
+            this.app.showToast('✅ Squad Text Exported!', 'success');
         }
     }
 
@@ -962,6 +963,7 @@ class MatchSchedule {
         if (teamBuilderScreen) { teamBuilderScreen.classList.add('hidden'); teamBuilderScreen.style.display = 'none'; }
         if (matchesScreen) { matchesScreen.classList.remove('hidden'); matchesScreen.style.display = 'block'; }
         if (savedSquadsScreen) { savedSquadsScreen.classList.add('hidden'); savedSquadsScreen.style.display = 'none'; }
+        document.getElementById('matchBuilderScreen').classList.add('hidden');
 
         document.getElementById('headerSubtitle').textContent = 'IPL 2026 Schedule';
 
@@ -1346,53 +1348,24 @@ class MatchSchedule {
                 <button class="btn ai-preview-btn" onclick="event.stopPropagation(); window.app.matchSchedule.fetchAIPreview(${match.id}, '${team1Data.name || team1Data.shortName}', '${team2Data.name || team2Data.shortName}')">
                     ✨ Generate AI Preview
                 </button>
+                ${team1Data.players && team2Data.players ? `
+                <button type="button" class="btn-secondary" style="width:100%;margin-top:0.5rem;justify-content:center;" onclick="window.app.matchSchedule.openMatchBuilder(${match.id})">
+                    🏏 Build Fantasy XI
+                </button>` : ''}
                 <div id="ai-preview-content-${match.id}" class="ai-preview-content" style="display: none;">
                     <div class="typing-indicator">Analyzing H2H, players, and match conditions...</div>
                 </div>
             </div>
         `;
 
-        card.title = "Click to Predict Winner";
-        card.style.cursor = 'pointer';
-        card.setAttribute('onclick', `window.app.matchSchedule.handleMatchClick(${match.id})`);
         return card;
     }
 
 
-    handleMatchClick(matchId) {
-        console.log("Routing click to prediction for match:", matchId);
-        
-        // Find the prediction tab and click it
-        const tabPrediction = document.getElementById('tabPrediction');
-        if (tabPrediction) {
-            tabPrediction.click();
-            
-            // Wait for prediction cards to render then scroll to it
-            setTimeout(() => {
-                const predCard = document.getElementById(`pred-card-${matchId}`);
-                if (predCard) {
-                    predCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    
-                    // Add a brief highlight effect
-                    const originalBorder = predCard.style.border;
-                    predCard.style.border = '2px solid var(--color-accent-purple)';
-                    predCard.style.boxShadow = '0 0 20px rgba(162, 102, 234, 0.4)';
-                    
-                    setTimeout(() => {
-                        predCard.style.border = originalBorder;
-                        predCard.style.boxShadow = '';
-                    }, 2000);
-
-                    // ✅ Trigger AI Analysis automatically if it hasn't been generated yet
-                    const match = this.app.matches.matches.find(m => m.id === matchId);
-                    if (match && !this.aiPreviewCache[matchId]) {
-                        const team1Data = this.app.data.teams.find(t => t.id === match.team1.toLowerCase()) || { shortName: match.team1 };
-                        const team2Data = this.app.data.teams.find(t => t.id === match.team2.toLowerCase()) || { shortName: match.team2 };
-                        this.fetchAIPreview(matchId, team1Data.name || team1Data.shortName, team2Data.name || team2Data.shortName);
-                    }
-                }
-            }, 600); // 600ms delay to allow Firestore fetch and DOM render
-        }
+    // Open the fantasy builder for a match whose teams are known
+    openMatchBuilder(matchId) {
+        const match = this.app.matches.matches.find(m => m.id === matchId);
+        if (match) new MatchTeamBuilder(this.app, match).show();
     }
 
     // ============================================
@@ -1496,8 +1469,16 @@ class MatchSchedule {
         aiContent.className = 'ai-preview-content hidden';
         aiContent.style.display = 'none';
 
+        const fantasyBtn = document.createElement('button');
+        fantasyBtn.type = 'button';
+        fantasyBtn.className = 'btn-secondary fantasy-open-btn';
+        fantasyBtn.style.cssText = 'width:100%;margin-top:0.5rem;justify-content:center;';
+        fantasyBtn.textContent = '🏏 Build Fantasy XI';
+        fantasyBtn.addEventListener('click', () => this.openMatchBuilder(match.id));
+
         aiContainer.appendChild(aiBtn);
         aiContainer.appendChild(aiContent);
+        aiContainer.appendChild(fantasyBtn);
         card.appendChild(aiContainer);
 
         // ---- 3. Teams Row ----

@@ -337,13 +337,14 @@ class MatchTeamBuilder {
     attachFantasyListeners() {
         // Tab Switching
         document.querySelectorAll('.fantasy-tab').forEach(tab => {
-            tab.addEventListener('click', () => {
+            // on* properties, because updateUI() re-runs this on elements that persist
+            tab.onclick = () => {
                 this.activeTab = tab.dataset.tab;
                 document.querySelectorAll('.fantasy-tab').forEach(t => t.classList.remove('active'));
                 tab.classList.add('active');
                 document.getElementById('fantasyPlayersList').innerHTML = this.renderActivePlayersList();
                 this.setupDragAndDrop(); // Re-attach drag listeners to new items
-            });
+            };
         });
 
         // Remove Buttons
@@ -377,7 +378,7 @@ class MatchTeamBuilder {
 
         // Save Button (Internal)
         const saveBtn = document.getElementById('saveFantasyBtn');
-        if (saveBtn) saveBtn.addEventListener('click', () => this.saveMatchLineup());
+        if (saveBtn) saveBtn.onclick = () => this.saveMatchLineup();
 
         this.setupDragAndDrop();
     }
@@ -403,8 +404,8 @@ class MatchTeamBuilder {
         // Drop Zone (Structured Container)
         const dropZone = document.getElementById('fantasySquadContainer');
         if (dropZone) {
-            dropZone.addEventListener('dragover', (e) => e.preventDefault());
-            dropZone.addEventListener('drop', (e) => {
+            dropZone.ondragover = (e) => e.preventDefault();
+            dropZone.ondrop = (e) => {
                 e.preventDefault();
                 if (this.draggedPlayer) {
                     // Try to find the closest slot element
@@ -414,11 +415,11 @@ class MatchTeamBuilder {
                         this.addPlayerToSquad(this.draggedPlayer, index);
                     }
                 }
-            });
+            };
         }
     }
 
-    addPlayerToSquad(player) {
+    addPlayerToSquad(player, slotIndex) {
         // 1. Check if full
         if (this.fantasySquad.filter(p => p).length >= 11) {
             this.showToast('Squad is full (11 players)', 'error');
@@ -438,8 +439,10 @@ class MatchTeamBuilder {
             return;
         }
 
-        // Add to first empty slot
-        const emptyIndex = this.fantasySquad.findIndex(p => p === null);
+        // Use the slot it was dropped on, or the first empty one if that is taken
+        const emptyIndex = this.fantasySquad[slotIndex] === null
+            ? slotIndex
+            : this.fantasySquad.findIndex(p => p === null);
         if (emptyIndex !== -1) {
             this.fantasySquad[emptyIndex] = player;
             this.updateUI();

@@ -57,6 +57,7 @@ class SquadManager {
                 teamColor: squadData.teamColor,
                 teamLogo: squadData.teamLogo,
                 players: squadData.players,
+                impactPlayer: squadData.impactPlayer || null,
                 createdAt: firebase.database.ServerValue.TIMESTAMP,
                 updatedAt: firebase.database.ServerValue.TIMESTAMP
             };
