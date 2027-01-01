@@ -1022,13 +1022,13 @@ class MatchSchedule {
         // Filter matches
         let filteredMatches = this.app.matches.matches;
 
-        // Runtime fix: re-classify past matches whose status is still "upcoming"
-        const nowIST = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+        // Runtime fix: re-classify matches that have finished since the data was saved
+        const now = new Date();
         this.app.matches.matches.forEach(match => {
-            if (match.status === 'upcoming') {
+            if (match.status !== 'completed' && match.team1 !== 'TBA') {
                 const matchDateTime = new Date(`${match.date}T${match.time}:00+05:30`);
                 matchDateTime.setHours(matchDateTime.getHours() + 4); // allow 4hrs for match to finish
-                if (matchDateTime < nowIST) {
+                if (matchDateTime < now) {
                     match.status = 'completed';
                 }
             }
@@ -1197,7 +1197,7 @@ class MatchSchedule {
             
             if (match.result) {
                 const r = match.result;
-                const winnerData = this.app.data.teams.find(t => t.id === r.winner.toLowerCase()) || { shortName: r.winner, color: '#667eea' };
+                const winnerData = this.app.data.teams.find(t => t.id === (r.winner || '').toLowerCase()) || { shortName: r.winner, color: '#667eea' };
                 const winColor = winnerData.color || '#667eea';
                 const t1Won = r.winner === match.team1;
                 const t2Won = r.winner === match.team2;
@@ -1226,26 +1226,26 @@ class MatchSchedule {
                     <div class="match-scorecard">
                         <div class="scorecard-row ${t1Won ? 'score-winner' : 'score-loser'}">
                             <span class="score-team-name">${team1Data.shortName}</span>
-                            <span class="score-runs">${r.team1Score}</span>
+                            <span class="score-runs">${r.team1Score || '–'}</span>
                         </div>
                         <div class="scorecard-row ${t2Won ? 'score-winner' : 'score-loser'}">
                             <span class="score-team-name">${team2Data.shortName}</span>
-                            <span class="score-runs">${r.team2Score}</span>
+                            <span class="score-runs">${r.team2Score || '–'}</span>
                         </div>
                         <div class="result-summary" style="border-left: 3px solid ${winColor};">
-                            🏆 ${r.summary}
+                            ${r.winner ? '🏆 ' : ''}${r.summary}
                         </div>
                     </div>
 
                     <!-- Player of the Match -->
-                    <div class="potm-section">
+                    ${r.potm ? `<div class="potm-section">
                         <div class="potm-icon">⭐</div>
                         <div class="potm-info">
                             <div class="potm-label">Player of the Match</div>
                             <div class="potm-name">${r.potm}</div>
                             <div class="potm-team">${r.potmTeam}</div>
                         </div>
-                    </div>
+                    </div>` : ''}
                 `;
             } else {
                 // Missing result data fallback
@@ -1272,7 +1272,7 @@ class MatchSchedule {
 
             card.innerHTML = `
                 <div class="match-number">
-                    Match ${match.matchNumber}
+                    ${match.description || `Match ${match.matchNumber}`}
                     <span class="match-category ${match.category}">${match.category}</span>
                     <span class="match-done-badge">RESULT</span>
                 </div>
@@ -1707,7 +1707,7 @@ class App {
                 console.log(`✅ Loaded ${this.data.teams.length} teams from Firebase`);
 
                 if (result.matches) {
-                    this.matches.matches = Object.values(result.matches);
+                    this.matches.matches = Object.values(result.matches).filter(Boolean).sort((a, b) => a.id - b.id);
                 }
             } else {
                 throw new Error("Firebase Timeout or Empty");

@@ -15,10 +15,10 @@ jobs:
 
     steps:
     - name: Checkout Repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v5
 
     - name: Set up Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v6
       with:
         python-version: '3.11'
         cache: 'pip'
@@ -26,9 +26,12 @@ jobs:
     - name: Install Dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install requests beautifulsoup4 firebase-admin
+        pip install -r requirements.txt
 
     - name: Run Daily Update Script
+      env:
+        # Optional: without this secret the files update but the live database does not
+        FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
       run: |
         python daily_update.py
 
@@ -38,7 +41,7 @@ jobs:
         git config --global user.email "github-actions[bot]@users.noreply.github.com"
         
         # Check if matches.js, matches.json, data.js, or data.json changed
-        git add matches.js matches.json data.js data.json daily_update.log
+        git add public/matches.js matches.json public/data.js data.json
         
         if git diff --staged --quiet; then
           echo "No changes to commit."

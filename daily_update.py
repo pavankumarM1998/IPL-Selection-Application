@@ -2,7 +2,8 @@
 IPL 2026 Daily Auto-Updater
 ============================
 - Scrapes IPL 2026 squad data from Cricbuzz (uses requests + BeautifulSoup, no Selenium needed)
-- Auto-updates match statuses (completed / live / upcoming) from the fixed schedule
+- Updates fixtures, results and playoff teams from Wikipedia
+- Auto-updates match statuses (completed / live / upcoming)
 - Writes updated data back to data.js and matches.js
 - Also pushes to Firebase Realtime Database (optional, skipped gracefully if auth fails)
 
@@ -56,6 +57,12 @@ MATCHES_JSON  = os.path.join(BASE_DIR, "matches.json")
 # Cricbuzz IPL 2026 series page (update series ID if needed each season)
 # Series 9237 = IPL 2026 (verify at https://www.cricbuzz.com/cricket-series/9237/...)
 CRICBUZZ_SQUADS_URL = "https://www.cricbuzz.com/cricket-series/9237/indian-premier-league-2026/squads"
+# Fixtures and results come from the scorecards on this page (update each season)
+WIKI_API    = "https://en.wikipedia.org/w/api.php"
+WIKI_PAGE   = "2026 Indian Premier League"
+MIN_MATCHES = 70  # the league stage alone; fewer means the page could not be read
+IST         = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -293,68 +300,146 @@ def scrape_ipl_squads() -> list | None:
 # Part 2: Update Match Statuses
 # ---------------------------------------------------------------------------
 
-def load_matches_from_js() -> list:
-    """Parse the matches array from matches.js."""
+def _plain(text: str) -> str:
+    """Wikitext to plain text."""
+    text = re.sub(r"<ref[^>]*/>|<ref.*?</ref>|<!--.*?-->", "", text, flags=re.S)
+    text = re.sub(r"\{\{[^{}]*\}\}", "", text)
+    text = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]", r"\1", text)
+    return re.sub(r"'{2,}", "", text).strip()
+
+
+def _match_blocks(wikitext: str):
+    """Yield each {{Single-innings cricket match ...}} template, including nested ones."""
+    for start in re.finditer(r"\{\{Single-innings cricket match", wikitext):
+        depth = 0
+        for brace in re.finditer(r"\{\{|\}\}", wikitext[start.start():]):
+            depth += 1 if brace.group() == "{{" else -1
+            if depth == 0:
+                yield wikitext[start.start():start.start() + brace.end()]
+                break
+
+
+def _short_name(text: str) -> str:
+    for name, cfg in TEAM_CONFIG.items():
+        if name in text:
+            return cfg["shortName"]
+    return "TBA"
+
+
+def _parse_result(fields: dict) -> dict | None:
+    summary = _plain(fields.get("result", ""))
+    if not summary:
+        return None
+    winner = None  # stays None for a washed-out match
+    for name, cfg in TEAM_CONFIG.items():
+        if f"{name} won" in summary:
+            winner = cfg["shortName"]
+        summary = summary.replace(name, cfg["shortName"])
+    potm = re.match(r"(.+?)\s*\((.+)\)$", _plain(fields.get("motm", "")))
+    return {
+        "winner": winner,
+        "team1Score": _plain(fields.get("score1", "")).replace(" overs)", " ov)"),
+        "team2Score": _plain(fields.get("score2", "")).replace(" overs)", " ov)"),
+        "summary": summary,
+        "potm": potm.group(1) if potm else None,
+        "potmTeam": _short_name(potm.group(2)) if potm else None,
+    }
+
+
+def parse_schedule(wikitext: str) -> list:
+    matches = []
+    for number, block in enumerate(_match_blocks(wikitext), start=1):
+        fields = dict(re.findall(r"^\|[ \t]*(\w+)[ \t]*=[ \t]*(.*)$", block, flags=re.M))
+        date = re.search(r"(\d{4})\|(\d{1,2})\|(\d{1,2})", fields.get("date", ""))
+        if not date:
+            continue
+        label = _plain(fields.get("round", ""))
+        league = label.startswith("Match")
+        match = {
+            "id": number,
+            "matchNumber": number,
+            "date": "{}-{:0>2}-{:0>2}".format(*date.groups()),
+            "time": _plain(fields.get("time", "")) or "19:30",
+            "venue": _plain(fields.get("venue", "")) or "TBA",
+            "team1": _short_name(fields.get("team1", "")),
+            "team2": _short_name(fields.get("team2", "")),
+            "status": "upcoming",
+            "category": "league" if league else "final" if label == "Final" else "playoff",
+        }
+        if not league:
+            match["description"] = label
+        result = _parse_result(fields)
+        if result:
+            match["result"] = result
+        matches.append(match)
+    return matches
+
+
+def fetch_schedule() -> list | None:
+    """Fixtures, results and playoff teams from Wikipedia, or None if unavailable."""
+    log.info("[NET] Fetching fixtures and results from Wikipedia...")
     try:
-        with open(MATCHES_JS, "r", encoding="utf-8") as f:
-            content = f.read()
-        # Extract the JSON-like array between the first [ and last ]
-        start = content.index("[")
-        end = content.rindex("]") + 1
-        raw = content[start:end]
-
-        # Convert JS object to valid JSON:
-        # - Remove trailing commas before } or ]
-        raw = re.sub(r",\s*([\}\]])", r"\1", raw)
-        # - Wrap bare keys in quotes
-        raw = re.sub(r'(?<!")(\b\w+\b)(?!")(\s*):', r'"\1"\2:', raw)
-        # - Replace single-quoted strings with double quotes
-        raw = raw.replace("'", '"')
-        # - Remove JS comments
-        raw = re.sub(r"//.*", "", raw)
-
-        matches = json.loads(raw)
-        return matches
+        resp = requests.get(
+            WIKI_API,
+            params={"action": "parse", "page": WIKI_PAGE, "prop": "wikitext",
+                    "redirects": 1, "format": "json", "formatversion": 2},
+            headers={"User-Agent": "ipl-squad-builder-updater/1.0"},
+            timeout=20,
+        )
+        resp.raise_for_status()
+        matches = parse_schedule(resp.json()["parse"]["wikitext"])
     except Exception as e:
-        log.warning(f"⚠️ Could not parse matches.js: {e} — using hardcoded schedule.")
+        log.warning(f"[WARN] Could not fetch the schedule: {e}")
+        return None
+
+    if len(matches) < MIN_MATCHES:
+        log.warning(f"[WARN] Only {len(matches)} matches found - keeping the existing schedule.")
+        return None
+    log.info(f"[OK] {len(matches)} matches, {sum('result' in m for m in matches)} with results.")
+    return matches
+
+
+def load_matches() -> list:
+    """Load the last saved schedule."""
+    try:
+        with open(MATCHES_JSON, "r", encoding="utf-8") as f:
+            return json.load(f)["matches"]
+    except Exception as e:
+        log.warning(f"[WARN] Could not read matches.json: {e}")
         return []
 
 
 def update_match_statuses(matches: list) -> list:
     """
     Mark each match as:
-      - 'completed' if the match date is in the past
-      - 'live'      if today is the match date and current time is within match window (~4 hrs)
+      - 'completed' if it has a result, or started more than 4 hours ago
+      - 'live'      if it started within the last 4 hours
       - 'upcoming'  otherwise
-    Playoff TBD matches keep status 'upcoming'.
+    Playoffs whose teams are still TBA stay 'upcoming'.
     """
-    now = datetime.datetime.now()
-    today = now.date()
+    # Match times are IST, but GitHub runs this in UTC
+    now = datetime.datetime.now(IST).replace(tzinfo=None)
     updated = 0
 
     for m in matches:
-        if m.get("team1") == "TBD" or m.get("team2") == "TBD":
-            continue  # Playoff — do not touch status
-
         try:
-            match_date = datetime.date.fromisoformat(m["date"])
-            match_time = datetime.time.fromisoformat(m.get("time", "19:30") + ":00")
-            match_start = datetime.datetime.combine(match_date, match_time)
-            match_end   = match_start + datetime.timedelta(hours=4)
+            start = datetime.datetime.fromisoformat(f"{m['date']}T{m.get('time', '19:30')}:00")
+        except ValueError as e:
+            log.warning(f"[WARN] Could not process match {m.get('id')}: {e}")
+            continue
 
-            old_status = m.get("status", "upcoming")
-            if now >= match_end:
-                new_status = "completed"
-            elif match_start <= now < match_end:
-                new_status = "live"
-            else:
-                new_status = "upcoming"
+        if m.get("result"):
+            status = "completed"
+        elif "TBA" in (m.get("team1"), m.get("team2")) or now < start:
+            status = "upcoming"
+        elif now < start + datetime.timedelta(hours=4):
+            status = "live"
+        else:
+            status = "completed"
 
-            if old_status != new_status:
-                m["status"] = new_status
-                updated += 1
-        except Exception as e:
-            log.warning(f"   ⚠️ Could not process match {m.get('id')}: {e}")
+        if m.get("status") != status:
+            m["status"] = status
+            updated += 1
 
     log.info(f"[OK] Match statuses updated ({updated} changes).")
     return matches
@@ -422,15 +507,17 @@ def push_to_firebase(teams: list, matches: list):
         import firebase_admin
         from firebase_admin import credentials, db as rtdb
 
+        # GitHub Actions passes the key in an environment variable; locally it is a file
         SERVICE_ACCOUNT = os.path.join(BASE_DIR, "service-account.json")
+        key_json = os.environ.get("FIREBASE_SERVICE_ACCOUNT")
         DATABASE_URL = "https://cricket-ipl-selector-default-rtdb.firebaseio.com"
 
-        if not os.path.exists(SERVICE_ACCOUNT):
+        if not key_json and not os.path.exists(SERVICE_ACCOUNT):
             log.info("[INFO] Firebase service account not found - skipping Firebase push.")
             return
 
         if not firebase_admin._apps:
-            cred = credentials.Certificate(SERVICE_ACCOUNT)
+            cred = credentials.Certificate(json.loads(key_json) if key_json else SERVICE_ACCOUNT)
             firebase_admin.initialize_app(cred, {"databaseURL": DATABASE_URL})
 
         # Convert lists to dicts keyed by id
@@ -458,10 +545,8 @@ def main():
     log.info(f"   Time: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     log.info("=" * 60)
 
-    # --- Load current data (always needed for matches) ---
-    current_matches = load_matches_from_js()
-    if not current_matches:
-        log.warning("[WARN] Could not load matches from matches.js - match status update skipped.")
+    # --- Latest schedule, or the last saved one if it cannot be fetched ---
+    current_matches = fetch_schedule() or load_matches()
 
     # --- Step 1: Try to scrape updated squad data ---
     new_teams = scrape_ipl_squads()
