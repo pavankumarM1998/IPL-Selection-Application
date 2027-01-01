@@ -1696,8 +1696,10 @@ class App {
         const firebasePromise = (async () => {
             try {
                 if (typeof firebaseDB === 'undefined') throw new Error("Firebase DB not init");
-                const teamsSnapshot = await firebaseDB.ref('teams').once('value');
-                const matchesSnapshot = await firebaseDB.ref('matches').once('value');
+                const [teamsSnapshot, matchesSnapshot] = await Promise.all([
+                    firebaseDB.ref('teams').once('value'),
+                    firebaseDB.ref('matches').once('value')
+                ]);
                 return { teams: teamsSnapshot.val(), matches: matchesSnapshot.val() };
             } catch (e) {
                 return null;
@@ -1711,20 +1713,7 @@ class App {
 
             if (result && result.teams) {
                 // Firebase Success
-                const teamsData = result.teams;
-                this.data.teams = Object.values(teamsData).map(team => {
-                    if (team.players && typeof team.players === 'object' && !Array.isArray(team.players)) {
-                        team.players = Object.values(team.players);
-                    } else if (!team.players) {
-                        team.players = [];
-                    }
-                    return team;
-                });
-                console.log(`✅ Loaded ${this.data.teams.length} teams from Firebase`);
-
-                if (result.matches) {
-                    this.matches.matches = Object.values(result.matches).filter(Boolean).sort((a, b) => a.id - b.id);
-                }
+                this.useFirebaseData(result);
             } else {
                 throw new Error("Firebase Timeout or Empty");
             }
@@ -1732,10 +1721,46 @@ class App {
             console.warn("⚠️ Using Local Data Fallback (Firebase slow/failed)", error);
             if (typeof iplData !== 'undefined') this.data = iplData;
             if (typeof iplMatches !== 'undefined') this.matches = iplMatches;
+
+            // Firebase may only be slow: switch to the live data when it arrives
+            firebasePromise.then(late => {
+                if (!late || !late.teams) return;
+                const before = this.dataFingerprint();
+                this.useFirebaseData(late);
+                if (this.dataFingerprint() !== before) this.redrawLists();
+            });
         }
 
         // 2. Start UI
         this.initializeApp();
+    }
+
+    useFirebaseData(result) {
+        const teams = Object.values(result.teams).map(team => ({
+            ...team,
+            players: Object.values(team.players || {}).filter(Boolean)
+        }));
+        this.data = { teams };
+        if (result.matches) {
+            this.matches = { matches: Object.values(result.matches).filter(Boolean).sort((a, b) => a.id - b.id) };
+        }
+        console.log(`✅ Loaded ${teams.length} teams from Firebase`);
+    }
+
+    // Everything the lists show, to tell whether new data needs a redraw
+    dataFingerprint() {
+        return JSON.stringify([
+            this.data.teams.map(t => [t.id, t.name, t.players.map(p => [p.id, p.name, p.role, p.nationality])]),
+            this.matches.matches.map(m => [m.id, m.date, m.time, m.venue, m.team1, m.team2, m.status,
+                m.result && [m.result.team1Score, m.result.team2Score, m.result.summary, m.result.potm]])
+        ]);
+    }
+
+    // Redraw the list on screen. A squad being built is left alone.
+    redrawLists() {
+        const isShown = id => !document.getElementById(id).classList.contains('hidden');
+        if (isShown('homeScreen')) this.teamSelector.renderTeamsGrid();
+        if (isShown('matchesScreen')) this.matchSchedule.renderMatches();
     }
 
     initializeApp() {

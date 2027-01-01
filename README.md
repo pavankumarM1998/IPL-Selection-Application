@@ -65,7 +65,7 @@ Everything in `public/` is published to the live site. Nothing outside it is, so
 *   `public/saved-squads.js`: Handles loading/saving from Firebase Realtime DB.
 *   `public/auth.js`: Manages Google Sign-In and User Session.
 *   `public/data.js`, `public/matches.js`: Player, team and match data.
-*   `daily_update.py`: Refreshes the squads, fixtures and results. To also update the live database, save a Firebase service account key as `service-account.json` in the project root (git ignores it).
+*   `daily_update.py`: Refreshes the squads, fixtures and results. To also update the live database, save a Firebase service account key as `service-account.json` in the project root (git ignores it). The live site picks up database changes by itself, so there is no need to deploy after an update.
 
 ## 🤝 Contributing
 
