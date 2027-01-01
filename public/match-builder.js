@@ -1,6 +1,12 @@
 // Match Team Builder Class - Fantasy Mode Updated
 class MatchTeamBuilder {
-    constructor(app, match) {
+    // True if a saved team was built for this fixture (match numbers can be reassigned)
+    static isForMatch(savedTeam, match) {
+        const teams = [match.team1, match.team2].sort().join(' vs ');
+        return savedTeam.matchId === match.id && savedTeam.matchName.split(' vs ').sort().join(' vs ') === teams;
+    }
+
+    constructor(app, match, savedPlayers = []) {
         this.app = app;
         this.selectedMatch = match;
 
@@ -9,7 +15,10 @@ class MatchTeamBuilder {
         this.team2Data = this.app.data.teams.find(t => t.id === match.team2.toLowerCase());
 
         // Single Fantasy Squad (11 Players)
-        this.fantasySquad = new Array(11).fill(null);
+        this.fantasySquad = Array.from({ length: 11 }, (_, i) => {
+            const player = savedPlayers[i];
+            return player ? { ...player, teamSide: player.id.startsWith(`${this.team1Data.id}-`) ? 'team1' : 'team2' } : null;
+        });
 
         // State
         this.activeTab = 'team1'; // team1, team2, all
@@ -46,6 +55,7 @@ class MatchTeamBuilder {
     render() {
         this.renderMatchHeader();
         this.renderBuilderLayout();
+        this.updateUI();
     }
 
     renderMatchHeader() {
@@ -503,6 +513,11 @@ class MatchTeamBuilder {
 
     // ... Save Logic ...
     async saveMatchLineup() {
+        if (this.selectedMatch.status === 'completed') {
+            this.showToast('This match is over, so the team can no longer be changed', 'error');
+            return;
+        }
+
         // Validation
         const count = this.fantasySquad.filter(p => p).length;
         if (count < 11) {

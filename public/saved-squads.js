@@ -63,9 +63,12 @@ class SavedSquadsScreen {
         squadsList.innerHTML = '<div class="loading-spinner"></div>';
 
         try {
-            const squads = await window.squadManager.loadUserSquads();
+            const [squads, fantasyTeams] = await Promise.all([
+                window.squadManager.loadUserSquads(),
+                window.squadManager.loadFantasyTeams()
+            ]);
 
-            if (squads.length === 0) {
+            if (squads.length === 0 && fantasyTeams.length === 0) {
                 squadsList.innerHTML = `
                     <div style="text-align: center; padding: 3rem; color: var(--color-text-secondary);">
                         <p style="font-size: 1.2rem; margin-bottom: 1rem;">📋 No saved squads yet</p>
@@ -80,6 +83,14 @@ class SavedSquadsScreen {
                 const card = this.createSquadCard(squad);
                 squadsList.appendChild(card);
             });
+
+            if (fantasyTeams.length > 0) {
+                const heading = document.createElement('h2');
+                heading.textContent = 'My Fantasy Teams';
+                heading.style.cssText = 'grid-column: 1 / -1; margin-top: 1rem;';
+                squadsList.appendChild(heading);
+                fantasyTeams.forEach(team => squadsList.appendChild(this.createFantasyCard(team)));
+            }
         } catch (error) {
             console.error('Error loading squads:', error);
             squadsList.innerHTML = `
@@ -147,6 +158,41 @@ class SavedSquadsScreen {
             }
         });
 
+        return card;
+    }
+
+    createFantasyCard(team) {
+        const match = this.app.matches.matches.find(m => MatchTeamBuilder.isForMatch(team, m));
+        const card = document.createElement('div');
+        card.className = 'squad-card fantasy-card';
+        card.innerHTML = `
+            <div class="squad-card-header"><div class="squad-info"><h3></h3><div class="squad-team-name"></div></div></div>
+            <div class="squad-meta"><span class="squad-date"></span></div>
+            <div class="squad-actions" style="margin-top: 1rem;">
+                <button class="btn-secondary btn-sm open-fantasy-btn">Open Team</button>
+                <button class="btn-secondary btn-sm delete-fantasy-btn">Delete</button>
+            </div>
+        `;
+        card.querySelector('h3').textContent = team.matchName;
+        card.querySelector('.squad-team-name').textContent = match
+            ? `${match.description || `Match ${match.matchNumber}`} • ${new Date(`${match.date}T00:00:00`).toLocaleDateString()}`
+            : 'This fixture is no longer in the schedule';
+        card.querySelector('.squad-date').textContent = `👥 ${Object.values(team.squad || {}).filter(Boolean).map(p => p.name).join(', ')}`;
+
+        const openBtn = card.querySelector('.open-fantasy-btn');
+        if (match) openBtn.addEventListener('click', () => new MatchTeamBuilder(this.app, match, team.squad).show());
+        else openBtn.remove();
+
+        card.querySelector('.delete-fantasy-btn').addEventListener('click', async () => {
+            if (!confirm(`Delete your fantasy team for ${team.matchName}?`)) return;
+            try {
+                await window.squadManager.deleteFantasyTeam(team.matchId);
+                await this.loadSquads();
+            } catch (error) {
+                console.error('Error deleting fantasy team:', error);
+                this.app.showToast('Failed to delete the team', 'error');
+            }
+        });
         return card;
     }
 

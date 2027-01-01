@@ -157,6 +157,17 @@ class SquadManager {
         }
     }
 
+    // Saved fantasy teams, newest first
+    async loadFantasyTeams() {
+        if (!this.currentUserId) return [];
+        const snapshot = await firebaseDB.ref(`users/${this.currentUserId}/fantasy_squads`).once('value');
+        return Object.values(snapshot.val() || {}).filter(Boolean).sort((a, b) => b.updatedAt - a.updatedAt);
+    }
+
+    async deleteFantasyTeam(matchId) {
+        await firebaseDB.ref(`users/${this.currentUserId}/fantasy_squads/${matchId}`).remove();
+    }
+
     // Get all squads (cached)
     getSquads() {
         return this.squads;

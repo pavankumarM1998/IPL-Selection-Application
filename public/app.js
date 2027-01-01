@@ -1354,10 +1354,18 @@ class MatchSchedule {
     }
 
 
-    // Open the fantasy builder for a match whose teams are known
-    openMatchBuilder(matchId) {
+    // Open the fantasy builder for a match whose teams are known, with the user's saved team if any
+    async openMatchBuilder(matchId) {
         const match = this.app.matches.matches.find(m => m.id === matchId);
-        if (match) new MatchTeamBuilder(this.app, match).show();
+        if (!match) return;
+        try {
+            const saved = (await window.squadManager.loadFantasyTeams()).find(t => MatchTeamBuilder.isForMatch(t, match));
+            new MatchTeamBuilder(this.app, match, saved ? saved.squad : []).show();
+        } catch (error) {
+            // Opening an empty builder here could lead to a saved team being overwritten
+            console.error('Error loading fantasy team:', error);
+            this.app.showToast('Could not load your saved team. Please try again.', 'error');
+        }
     }
 
     // ============================================
@@ -1559,6 +1567,13 @@ class MatchSchedule {
             this.app.showToast('Please sign in to cast your prediction! 🔐', 'info');
             // Open the sign-in modal
             if (typeof authManager !== 'undefined') authManager.showAuthModal();
+            return;
+        }
+
+        // A new guest session is a new user, so guests could vote any number of times
+        if (firebaseAuth.currentUser.isAnonymous) {
+            this.app.showToast('Guests can\'t vote. Please sign in with Google or email.', 'info');
+            authManager.showAuthModal();
             return;
         }
 
