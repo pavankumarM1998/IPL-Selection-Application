@@ -8,15 +8,27 @@
       "logo": "https://documents.iplt20.com/ipl/CSK/Logos/Logooutline/CSKoutline.png",
       "players": [
         {
+          "id": "csk-24",
+          "name": "Matthew Short",
+          "role": "all-rounder",
+          "nationality": "AUS"
+        },
+        {
           "id": "csk-1",
           "name": "MS Dhoni",
           "role": "wicketkeeper",
           "nationality": "IND"
         },
         {
-          "id": "csk-2",
-          "name": "Ruturaj Gaikwad",
-          "role": "batsman",
+          "id": "csk-19",
+          "name": "Gurjapneet Singh",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "csk-26",
+          "name": "Kuldip Yadav",
+          "role": "bowler",
           "nationality": "IND"
         },
         {
@@ -26,52 +38,22 @@
           "nationality": "IND"
         },
         {
-          "id": "csk-4",
-          "name": "Ayush Mhatre",
-          "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "csk-5",
-          "name": "Dewald Brewis",
+          "id": "csk-27",
+          "name": "Dewald Brevis",
           "role": "batsman",
           "nationality": "RSA"
         },
         {
-          "id": "csk-6",
-          "name": "Shivam Dube",
-          "role": "all-rounder",
-          "nationality": "IND"
-        },
-        {
-          "id": "csk-7",
-          "name": "Urvil Patel",
-          "role": "wicketkeeper",
-          "nationality": "IND"
-        },
-        {
-          "id": "csk-8",
-          "name": "Sarfaraz Khan",
-          "role": "batsman",
-          "nationality": "IND"
-        },
-        {
           "id": "csk-9",
           "name": "Prashant Veer",
-          "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "csk-10",
-          "name": "Kartik Sharma",
-          "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "csk-11",
-          "name": "Aman Khan",
           "role": "all-rounder",
           "nationality": "IND"
+        },
+        {
+          "id": "csk-28",
+          "name": "Dian Forrester",
+          "role": "all-rounder",
+          "nationality": "RSA"
         },
         {
           "id": "csk-12",
@@ -80,50 +62,8 @@
           "nationality": "AFG"
         },
         {
-          "id": "csk-13",
-          "name": "Nathan Ellis",
-          "role": "bowler",
-          "nationality": "AUS"
-        },
-        {
-          "id": "csk-14",
-          "name": "Shreyas Gopal",
-          "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "csk-15",
-          "name": "Khaleel Ahmed",
-          "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "csk-16",
-          "name": "Ramakrishna Ghosh",
-          "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "csk-17",
-          "name": "Mukesh Choudhary",
-          "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "csk-18",
-          "name": "Jamie Overton",
-          "role": "all-rounder",
-          "nationality": "ENG"
-        },
-        {
-          "id": "csk-19",
-          "name": "Gurjapneet Singh",
-          "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "csk-20",
-          "name": "Anshul Kamboj",
+          "id": "csk-29",
+          "name": "Akash Madhwal",
           "role": "bowler",
           "nationality": "IND"
         },
@@ -134,10 +74,22 @@
           "nationality": "IND"
         },
         {
+          "id": "csk-14",
+          "name": "Shreyas Gopal",
+          "role": "all-rounder",
+          "nationality": "IND"
+        },
+        {
           "id": "csk-22",
           "name": "Akeal Hosein",
           "role": "all-rounder",
           "nationality": "WI"
+        },
+        {
+          "id": "csk-30",
+          "name": "Aman Hakim Khan",
+          "role": "all-rounder",
+          "nationality": "IND"
         },
         {
           "id": "csk-23",
@@ -146,16 +98,64 @@
           "nationality": "NZ"
         },
         {
-          "id": "csk-24",
-          "name": "Matthew Short",
+          "id": "csk-6",
+          "name": "Shivam Dube",
+          "role": "all-rounder",
+          "nationality": "IND"
+        },
+        {
+          "id": "csk-10",
+          "name": "Kartik Sharma",
+          "role": "wicketkeeper",
+          "nationality": "IND"
+        },
+        {
+          "id": "csk-31",
+          "name": "Macneil Noronha",
+          "role": "all-rounder",
+          "nationality": "IND"
+        },
+        {
+          "id": "csk-2",
+          "name": "Ruturaj Gaikwad",
           "role": "batsman",
-          "nationality": "AUS"
+          "nationality": "IND"
         },
         {
           "id": "csk-25",
           "name": "Zak Foulkes",
-          "role": "all-rounder",
+          "role": "bowler",
           "nationality": "NZ"
+        },
+        {
+          "id": "csk-7",
+          "name": "Urvil Patel",
+          "role": "wicketkeeper",
+          "nationality": "IND"
+        },
+        {
+          "id": "csk-32",
+          "name": "Spencer Johnson",
+          "role": "bowler",
+          "nationality": "AUS"
+        },
+        {
+          "id": "csk-20",
+          "name": "Anshul Kamboj",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "csk-17",
+          "name": "Mukesh Choudhary",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "csk-8",
+          "name": "Sarfaraz Khan",
+          "role": "batsman",
+          "nationality": "IND"
         }
       ]
     },
@@ -173,14 +173,44 @@
           "nationality": "IND"
         },
         {
+          "id": "dc-8",
+          "name": "Sameer Rizvi",
+          "role": "batsman",
+          "nationality": "IND"
+        },
+        {
+          "id": "dc-20",
+          "name": "David Miller",
+          "role": "batsman",
+          "nationality": "RSA"
+        },
+        {
           "id": "dc-2",
           "name": "Axar Patel",
           "role": "all-rounder",
           "nationality": "IND"
         },
         {
+          "id": "dc-22",
+          "name": "Lungi Ngidi",
+          "role": "bowler",
+          "nationality": "RSA"
+        },
+        {
           "id": "dc-3",
           "name": "Kuldeep Yadav",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "dc-26",
+          "name": "Abhishek Porel",
+          "role": "wicketkeeper",
+          "nationality": "IND"
+        },
+        {
+          "id": "dc-13",
+          "name": "Vipraj Nigam",
           "role": "bowler",
           "nationality": "IND"
         },
@@ -191,63 +221,9 @@
           "nationality": "RSA"
         },
         {
-          "id": "dc-5",
-          "name": "Abishek Porel",
-          "role": "wicketkeeper",
-          "nationality": "IND"
-        },
-        {
-          "id": "dc-6",
-          "name": "Mitchell Starc",
-          "role": "bowler",
-          "nationality": "AUS"
-        },
-        {
-          "id": "dc-7",
-          "name": "Karun Nair",
+          "id": "dc-17",
+          "name": "Nitish Rana",
           "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "dc-8",
-          "name": "Sameer Rizvi",
-          "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "dc-9",
-          "name": "Ashutosh Sharma",
-          "role": "all-rounder",
-          "nationality": "IND"
-        },
-        {
-          "id": "dc-10",
-          "name": "Ajay Mandal",
-          "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "dc-11",
-          "name": "Madhav Tiwari",
-          "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "dc-12",
-          "name": "Tripurana Vijay",
-          "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "dc-13",
-          "name": "Vipraj Nigam",
-          "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "dc-14",
-          "name": "T Natarajan",
-          "role": "bowler",
           "nationality": "IND"
         },
         {
@@ -257,21 +233,45 @@
           "nationality": "IND"
         },
         {
+          "id": "dc-12",
+          "name": "Tripurana Vijay",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "dc-6",
+          "name": "Mitchell Starc",
+          "role": "bowler",
+          "nationality": "AUS"
+        },
+        {
+          "id": "dc-9",
+          "name": "Ashutosh Sharma",
+          "role": "batsman",
+          "nationality": "IND"
+        },
+        {
+          "id": "dc-27",
+          "name": "Rehan Ahmed",
+          "role": "all-rounder",
+          "nationality": "ENG"
+        },
+        {
           "id": "dc-16",
           "name": "Dushmantha Chameera",
           "role": "bowler",
           "nationality": "SL"
         },
         {
-          "id": "dc-17",
-          "name": "Nitish Rana",
-          "role": "batsman",
-          "nationality": "IND"
+          "id": "dc-23",
+          "name": "Kyle Jamieson",
+          "role": "bowler",
+          "nationality": "NZ"
         },
         {
-          "id": "dc-18",
-          "name": "Auqib Nabi Dar",
-          "role": "bowler",
+          "id": "dc-10",
+          "name": "Ajay Mandal",
+          "role": "all-rounder",
           "nationality": "IND"
         },
         {
@@ -281,28 +281,28 @@
           "nationality": "SL"
         },
         {
-          "id": "dc-20",
-          "name": "David Miller",
-          "role": "batsman",
-          "nationality": "RSA"
-        },
-        {
-          "id": "dc-21",
-          "name": "Ben Duckett",
-          "role": "batsman",
-          "nationality": "ENG"
-        },
-        {
-          "id": "dc-22",
-          "name": "Lungi Ngidi",
+          "id": "dc-28",
+          "name": "Auqib Nabi",
           "role": "bowler",
-          "nationality": "RSA"
+          "nationality": "IND"
         },
         {
-          "id": "dc-23",
-          "name": "Kyle Jamieson",
-          "role": "all-rounder",
-          "nationality": "NZ"
+          "id": "dc-7",
+          "name": "Karun Nair",
+          "role": "batsman",
+          "nationality": "IND"
+        },
+        {
+          "id": "dc-29",
+          "name": "T. Natarajan",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "dc-30",
+          "name": "Sahil Parakh",
+          "role": "batsman",
+          "nationality": "IND"
         },
         {
           "id": "dc-24",
@@ -311,9 +311,9 @@
           "nationality": "IND"
         },
         {
-          "id": "dc-25",
-          "name": "Sahil Parikh",
-          "role": "bowler",
+          "id": "dc-11",
+          "name": "Madhav Tiwari",
+          "role": "all-rounder",
           "nationality": "IND"
         }
       ]
@@ -326,45 +326,15 @@
       "logo": "https://documents.iplt20.com/ipl/GT/Logos/Logooutline/GToutline.png",
       "players": [
         {
-          "id": "gt-1",
-          "name": "Shubman Gill",
-          "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "gt-2",
-          "name": "Rashid Khan",
-          "role": "bowler",
-          "nationality": "AFG"
-        },
-        {
-          "id": "gt-3",
-          "name": "Sai Sudharsan",
-          "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "gt-4",
-          "name": "Kumar Kushagra",
-          "role": "wicketkeeper",
-          "nationality": "IND"
-        },
-        {
-          "id": "gt-5",
-          "name": "Anuj Rawat",
-          "role": "wicketkeeper",
-          "nationality": "IND"
-        },
-        {
-          "id": "gt-6",
-          "name": "Jos Buttler",
-          "role": "wicketkeeper",
-          "nationality": "ENG"
-        },
-        {
-          "id": "gt-7",
-          "name": "Nishant Sindhu",
+          "id": "gt-18",
+          "name": "Manav Suthar",
           "role": "all-rounder",
+          "nationality": "IND"
+        },
+        {
+          "id": "gt-26",
+          "name": "Kulwant Khejroliya",
+          "role": "bowler",
           "nationality": "IND"
         },
         {
@@ -374,69 +344,9 @@
           "nationality": "IND"
         },
         {
-          "id": "gt-9",
-          "name": "Arshad Khan",
-          "role": "all-rounder",
-          "nationality": "IND"
-        },
-        {
-          "id": "gt-10",
-          "name": "Shahrukh Khan",
+          "id": "gt-1",
+          "name": "Shubman Gill",
           "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "gt-11",
-          "name": "Rahul Tewatia",
-          "role": "all-rounder",
-          "nationality": "IND"
-        },
-        {
-          "id": "gt-12",
-          "name": "Glenn Phillips",
-          "role": "all-rounder",
-          "nationality": "NZ"
-        },
-        {
-          "id": "gt-13",
-          "name": "Kagiso Rabada",
-          "role": "bowler",
-          "nationality": "RSA"
-        },
-        {
-          "id": "gt-14",
-          "name": "Mohammed Siraj",
-          "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "gt-15",
-          "name": "Prasidh Krishna",
-          "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "gt-16",
-          "name": "Ishant Sharma",
-          "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "gt-17",
-          "name": "Gurnoor Singh Brar",
-          "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "gt-18",
-          "name": "Manav Suthar",
-          "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "gt-19",
-          "name": "Sai Kishore",
-          "role": "bowler",
           "nationality": "IND"
         },
         {
@@ -452,10 +362,100 @@
           "nationality": "WI"
         },
         {
-          "id": "gt-22",
-          "name": "Tom Banton",
+          "id": "gt-2",
+          "name": "Rashid Khan",
+          "role": "bowler",
+          "nationality": "AFG"
+        },
+        {
+          "id": "gt-9",
+          "name": "Arshad Khan",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "gt-3",
+          "name": "Sai Sudharsan",
+          "role": "batsman",
+          "nationality": "IND"
+        },
+        {
+          "id": "gt-13",
+          "name": "Kagiso Rabada",
+          "role": "bowler",
+          "nationality": "RSA"
+        },
+        {
+          "id": "gt-16",
+          "name": "Ishant Sharma",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "gt-10",
+          "name": "Shahrukh Khan",
+          "role": "batsman",
+          "nationality": "IND"
+        },
+        {
+          "id": "gt-15",
+          "name": "Prasidh Krishna",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "gt-11",
+          "name": "Rahul Tewatia",
+          "role": "all-rounder",
+          "nationality": "IND"
+        },
+        {
+          "id": "gt-19",
+          "name": "Sai Kishore",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "gt-6",
+          "name": "Jos Buttler",
           "role": "wicketkeeper",
           "nationality": "ENG"
+        },
+        {
+          "id": "gt-14",
+          "name": "Mohammed Siraj",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "gt-27",
+          "name": "Gurnoor Brar",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "gt-28",
+          "name": "Connor Esterhuizen",
+          "role": "batsman",
+          "nationality": "RSA"
+        },
+        {
+          "id": "gt-4",
+          "name": "Kumar Kushagra",
+          "role": "wicketkeeper",
+          "nationality": "IND"
+        },
+        {
+          "id": "gt-12",
+          "name": "Glenn Phillips",
+          "role": "all-rounder",
+          "nationality": "NZ"
+        },
+        {
+          "id": "gt-5",
+          "name": "Anuj Rawat",
+          "role": "wicketkeeper",
+          "nationality": "IND"
         },
         {
           "id": "gt-23",
@@ -464,16 +464,16 @@
           "nationality": "IND"
         },
         {
+          "id": "gt-7",
+          "name": "Nishant Sindhu",
+          "role": "all-rounder",
+          "nationality": "IND"
+        },
+        {
           "id": "gt-24",
           "name": "Luke Wood",
           "role": "bowler",
           "nationality": "ENG"
-        },
-        {
-          "id": "gt-25",
-          "name": "Prithvi Raj",
-          "role": "batsman",
-          "nationality": "IND"
         }
       ]
     },
@@ -485,8 +485,80 @@
       "logo": "https://documents.iplt20.com/ipl/KKR/Logos/Logooutline/KKRoutline.png",
       "players": [
         {
-          "id": "kkr-1",
-          "name": "Rinku Singh",
+          "id": "kkr-10",
+          "name": "Ajinkya Rahane",
+          "role": "batsman",
+          "nationality": "IND"
+        },
+        {
+          "id": "kkr-23",
+          "name": "Sarthak Ranjan",
+          "role": "all-rounder",
+          "nationality": "IND"
+        },
+        {
+          "id": "kkr-12",
+          "name": "Rachin Ravindra",
+          "role": "all-rounder",
+          "nationality": "NZ"
+        },
+        {
+          "id": "kkr-9",
+          "name": "Manish Pandey",
+          "role": "batsman",
+          "nationality": "IND"
+        },
+        {
+          "id": "kkr-17",
+          "name": "Vaibhav Arora",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "kkr-13",
+          "name": "Finn Allen",
+          "role": "batsman",
+          "nationality": "NZ"
+        },
+        {
+          "id": "kkr-7",
+          "name": "Angkrish Raghuvanshi",
+          "role": "batsman",
+          "nationality": "IND"
+        },
+        {
+          "id": "kkr-6",
+          "name": "Ramandeep Singh",
+          "role": "batsman",
+          "nationality": "IND"
+        },
+        {
+          "id": "kkr-21",
+          "name": "Tejasvi Singh",
+          "role": "wicketkeeper",
+          "nationality": "IND"
+        },
+        {
+          "id": "kkr-27",
+          "name": "Navdeep Saini",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "kkr-16",
+          "name": "Umran Malik",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "kkr-26",
+          "name": "Kartik Tyagi",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "kkr-11",
+          "name": "Rahul Tripathi",
           "role": "batsman",
           "nationality": "IND"
         },
@@ -497,64 +569,28 @@
           "nationality": "IND"
         },
         {
-          "id": "kkr-3",
-          "name": "Sunil Narine",
-          "role": "all-rounder",
-          "nationality": "WI"
-        },
-        {
-          "id": "kkr-5",
-          "name": "Harshit Rana",
+          "id": "kkr-28",
+          "name": "Saurabh Dubey",
           "role": "bowler",
           "nationality": "IND"
         },
         {
-          "id": "kkr-6",
-          "name": "Ramandeep Singh",
+          "id": "kkr-1",
+          "name": "Rinku Singh",
+          "role": "batsman",
+          "nationality": "IND"
+        },
+        {
+          "id": "kkr-29",
+          "name": "Blessing Muzarabani",
+          "role": "bowler",
+          "nationality": "ZIM"
+        },
+        {
+          "id": "kkr-24",
+          "name": "Cameron Green",
           "role": "all-rounder",
-          "nationality": "IND"
-        },
-        {
-          "id": "kkr-7",
-          "name": "Angkrish Raghuvanshi",
-          "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "kkr-8",
-          "name": "Rovman Powell",
-          "role": "all-rounder",
-          "nationality": "WI"
-        },
-        {
-          "id": "kkr-9",
-          "name": "Manish Pandey",
-          "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "kkr-10",
-          "name": "Ajinkya Rahane",
-          "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "kkr-11",
-          "name": "Rahul Tripathi",
-          "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "kkr-12",
-          "name": "Rachin Ravindra",
-          "role": "all-rounder",
-          "nationality": "NZ"
-        },
-        {
-          "id": "kkr-13",
-          "name": "Finn Allen",
-          "role": "wicketkeeper",
-          "nationality": "NZ"
+          "nationality": "AUS"
         },
         {
           "id": "kkr-14",
@@ -569,62 +605,32 @@
           "nationality": "IND"
         },
         {
-          "id": "kkr-16",
-          "name": "Umran Malik",
-          "role": "bowler",
+          "id": "kkr-8",
+          "name": "Rovman Powell",
+          "role": "batsman",
+          "nationality": "WI"
+        },
+        {
+          "id": "kkr-22",
+          "name": "Daksh Kamra",
+          "role": "all-rounder",
           "nationality": "IND"
         },
         {
-          "id": "kkr-17",
-          "name": "Vaibhav Arora",
-          "role": "bowler",
-          "nationality": "IND"
+          "id": "kkr-3",
+          "name": "Sunil Narine",
+          "role": "all-rounder",
+          "nationality": "WI"
         },
         {
-          "id": "kkr-18",
-          "name": "Akash Deep",
-          "role": "bowler",
+          "id": "kkr-30",
+          "name": "Luvnith Sisodia",
+          "role": "wicketkeeper",
           "nationality": "IND"
         },
         {
           "id": "kkr-20",
           "name": "Prashant Solanki",
-          "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "kkr-21",
-          "name": "Tejasvi Singh",
-          "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "kkr-22",
-          "name": "Daksh Kamra",
-          "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "kkr-23",
-          "name": "Sarthak Ranjan",
-          "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "kkr-24",
-          "name": "Cameron Green",
-          "role": "all-rounder",
-          "nationality": "AUS"
-        },
-        {
-          "id": "kkr-25",
-          "name": "Matheesha Pathirana",
-          "role": "bowler",
-          "nationality": "SL"
-        },
-        {
-          "id": "kkr-26",
-          "name": "Kartik Tyagi",
           "role": "bowler",
           "nationality": "IND"
         }
@@ -638,15 +644,99 @@
       "logo": "https://documents.iplt20.com/ipl/LSG/Logos/Logooutline/LSGoutline.png",
       "players": [
         {
+          "id": "lsg-15",
+          "name": "Abdul Samad",
+          "role": "batsman",
+          "nationality": "IND"
+        },
+        {
+          "id": "lsg-5",
+          "name": "Ayush Badoni",
+          "role": "all-rounder",
+          "nationality": "IND"
+        },
+        {
+          "id": "lsg-21",
+          "name": "Avesh Khan",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "lsg-25",
+          "name": "Mohammed Shami",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "lsg-26",
+          "name": "Rishabh Pant",
+          "role": "wicketkeeper",
+          "nationality": "IND"
+        },
+        {
+          "id": "lsg-7",
+          "name": "Matthew Breetzke",
+          "role": "batsman",
+          "nationality": "RSA"
+        },
+        {
+          "id": "lsg-27",
+          "name": "Anrich Nortje",
+          "role": "bowler",
+          "nationality": "RSA"
+        },
+        {
+          "id": "lsg-28",
+          "name": "Shahbaz Ahmed",
+          "role": "all-rounder",
+          "nationality": "IND"
+        },
+        {
+          "id": "lsg-29",
+          "name": "Arjun Tendulkar",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "lsg-23",
+          "name": "Prince Yadav",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
           "id": "lsg-1",
           "name": "Nicholas Pooran",
           "role": "wicketkeeper",
           "nationality": "WI"
         },
         {
+          "id": "lsg-30",
+          "name": "Manimaran Siddharth",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "lsg-18",
+          "name": "Arshin Kulkarni",
+          "role": "all-rounder",
+          "nationality": "IND"
+        },
+        {
+          "id": "lsg-31",
+          "name": "Naman Tiwari",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
           "id": "lsg-2",
           "name": "Mayank Yadav",
           "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "lsg-32",
+          "name": "Akshat Raghuwanshi",
+          "role": "batsman",
           "nationality": "IND"
         },
         {
@@ -656,75 +746,9 @@
           "nationality": "IND"
         },
         {
-          "id": "lsg-4",
-          "name": "Ravi Bishnoi",
-          "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "lsg-5",
-          "name": "Ayush Badoni",
-          "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "lsg-6",
-          "name": "Aiden Markram",
-          "role": "batsman",
-          "nationality": "RSA"
-        },
-        {
-          "id": "lsg-7",
-          "name": "Matthew Breetzke",
-          "role": "batsman",
-          "nationality": "RSA"
-        },
-        {
-          "id": "lsg-8",
-          "name": "Akshat Raghuvanshi",
-          "role": "batsman",
-          "nationality": "IND"
-        },
-        {
           "id": "lsg-9",
           "name": "Himmat Singh",
-          "role": "all-rounder",
-          "nationality": "IND"
-        },
-        {
-          "id": "lsg-10",
-          "name": "Aryan Juyal",
-          "role": "wicketkeeper",
-          "nationality": "IND"
-        },
-        {
-          "id": "lsg-11",
-          "name": "David Miller",
           "role": "batsman",
-          "nationality": "RSA"
-        },
-        {
-          "id": "lsg-12",
-          "name": "Shamar Joseph",
-          "role": "bowler",
-          "nationality": "WI"
-        },
-        {
-          "id": "lsg-13",
-          "name": "Yash Thakur",
-          "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "lsg-14",
-          "name": "M Siddharth",
-          "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "lsg-15",
-          "name": "Abdul Samad",
-          "role": "all-rounder",
           "nationality": "IND"
         },
         {
@@ -734,52 +758,34 @@
           "nationality": "IND"
         },
         {
-          "id": "lsg-17",
-          "name": "Digvesh Singh",
+          "id": "lsg-33",
+          "name": "Digvesh Rathi",
           "role": "bowler",
           "nationality": "IND"
         },
         {
-          "id": "lsg-18",
-          "name": "Arshin Kulkarni",
+          "id": "lsg-6",
+          "name": "Aiden Markram",
           "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "lsg-19",
-          "name": "Arshad Khan",
-          "role": "all-rounder",
-          "nationality": "IND"
-        },
-        {
-          "id": "lsg-20",
-          "name": "Mitchell Marsh",
-          "role": "all-rounder",
-          "nationality": "AUS"
-        },
-        {
-          "id": "lsg-21",
-          "name": "Avesh Khan",
-          "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "lsg-22",
-          "name": "Gerald Coetzee",
-          "role": "bowler",
           "nationality": "RSA"
         },
         {
-          "id": "lsg-23",
-          "name": "Prince Yadav",
-          "role": "bowler",
+          "id": "lsg-34",
+          "name": "Josh Inglis",
+          "role": "wicketkeeper",
+          "nationality": "AUS"
+        },
+        {
+          "id": "lsg-35",
+          "name": "Mukul Choudhary",
+          "role": "wicketkeeper",
           "nationality": "IND"
         },
         {
-          "id": "lsg-24",
-          "name": "Tejasvi Dhyani",
-          "role": "batsman",
-          "nationality": "IND"
+          "id": "lsg-36",
+          "name": "George Linde",
+          "role": "all-rounder",
+          "nationality": "RSA"
         }
       ]
     },
@@ -791,27 +797,9 @@
       "logo": "https://documents.iplt20.com/ipl/MI/Logos/Logooutline/MIoutline.png",
       "players": [
         {
-          "id": "mi-1",
-          "name": "Jasprit Bumrah",
+          "id": "mi-26",
+          "name": "Krish Bhagat",
           "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "mi-2",
-          "name": "Suryakumar Yadav",
-          "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "mi-3",
-          "name": "Hardik Pandya",
-          "role": "all-rounder",
-          "nationality": "IND"
-        },
-        {
-          "id": "mi-4",
-          "name": "Rohit Sharma",
-          "role": "batsman",
           "nationality": "IND"
         },
         {
@@ -821,16 +809,16 @@
           "nationality": "IND"
         },
         {
+          "id": "mi-9",
+          "name": "Robin Minz",
+          "role": "wicketkeeper",
+          "nationality": "IND"
+        },
+        {
           "id": "mi-6",
           "name": "Trent Boult",
           "role": "bowler",
           "nationality": "NZ"
-        },
-        {
-          "id": "mi-7",
-          "name": "Will Jacks",
-          "role": "all-rounder",
-          "nationality": "ENG"
         },
         {
           "id": "mi-8",
@@ -839,22 +827,16 @@
           "nationality": "IND"
         },
         {
-          "id": "mi-9",
-          "name": "Robin Minz",
-          "role": "wicketkeeper",
-          "nationality": "IND"
-        },
-        {
-          "id": "mi-10",
-          "name": "Ryan Rickleton",
-          "role": "wicketkeeper",
-          "nationality": "RSA"
-        },
-        {
-          "id": "mi-11",
-          "name": "Mitchell Santner",
+          "id": "mi-7",
+          "name": "Will Jacks",
           "role": "all-rounder",
-          "nationality": "NZ"
+          "nationality": "ENG"
+        },
+        {
+          "id": "mi-3",
+          "name": "Hardik Pandya",
+          "role": "all-rounder",
+          "nationality": "IND"
         },
         {
           "id": "mi-12",
@@ -863,14 +845,26 @@
           "nationality": "RSA"
         },
         {
-          "id": "mi-13",
-          "name": "Allah Ghafanzar",
-          "role": "bowler",
-          "nationality": "AFG"
-        },
-        {
           "id": "mi-14",
           "name": "Ashwani Kumar",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "mi-27",
+          "name": "Ryan Rickelton",
+          "role": "wicketkeeper",
+          "nationality": "RSA"
+        },
+        {
+          "id": "mi-4",
+          "name": "Rohit Sharma",
+          "role": "batsman",
+          "nationality": "IND"
+        },
+        {
+          "id": "mi-20",
+          "name": "Shardul Thakur",
           "role": "bowler",
           "nationality": "IND"
         },
@@ -881,22 +875,58 @@
           "nationality": "IND"
         },
         {
-          "id": "mi-16",
-          "name": "Raj Angad Bawa",
-          "role": "all-rounder",
-          "nationality": "IND"
-        },
-        {
-          "id": "mi-17",
-          "name": "Raghu Sharma",
+          "id": "mi-2",
+          "name": "Suryakumar Yadav",
           "role": "batsman",
           "nationality": "IND"
         },
         {
           "id": "mi-18",
           "name": "Sherfane Rutherford",
-          "role": "all-rounder",
+          "role": "batsman",
           "nationality": "WI"
+        },
+        {
+          "id": "mi-1",
+          "name": "Jasprit Bumrah",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "mi-28",
+          "name": "Ruchit Ahir",
+          "role": "wicketkeeper",
+          "nationality": "IND"
+        },
+        {
+          "id": "mi-29",
+          "name": "Allah Ghazanfar",
+          "role": "bowler",
+          "nationality": "AFG"
+        },
+        {
+          "id": "mi-24",
+          "name": "Mohammad Izhar",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "mi-30",
+          "name": "Mahipal Lomror",
+          "role": "all-rounder",
+          "nationality": "IND"
+        },
+        {
+          "id": "mi-31",
+          "name": "Keshav Maharaj",
+          "role": "bowler",
+          "nationality": "RSA"
+        },
+        {
+          "id": "mi-32",
+          "name": "Danish Malewar",
+          "role": "batsman",
+          "nationality": "IND"
         },
         {
           "id": "mi-19",
@@ -905,39 +935,15 @@
           "nationality": "IND"
         },
         {
-          "id": "mi-20",
-          "name": "Shardul Thakur",
+          "id": "mi-23",
+          "name": "Mayank Rawat",
           "role": "all-rounder",
           "nationality": "IND"
         },
         {
-          "id": "mi-21",
-          "name": "Quinton de Kock",
-          "role": "wicketkeeper",
-          "nationality": "RSA"
-        },
-        {
-          "id": "mi-22",
-          "name": "Atharva Ankolekar",
+          "id": "mi-17",
+          "name": "Raghu Sharma",
           "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "mi-23",
-          "name": "Mayank Rawat",
-          "role": "wicketkeeper",
-          "nationality": "IND"
-        },
-        {
-          "id": "mi-24",
-          "name": "Mohammad Izhar",
-          "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "mi-25",
-          "name": "Danish Melawar",
-          "role": "batsman",
           "nationality": "IND"
         }
       ]
@@ -950,9 +956,9 @@
       "logo": "https://documents.iplt20.com/ipl/PBKS/Logos/Logooutline/PBKSoutline.png",
       "players": [
         {
-          "id": "pbks-1",
-          "name": "Shreyas Iyer",
-          "role": "batsman",
+          "id": "pbks-3",
+          "name": "Arshdeep Singh",
+          "role": "bowler",
           "nationality": "IND"
         },
         {
@@ -962,22 +968,52 @@
           "nationality": "IND"
         },
         {
-          "id": "pbks-3",
-          "name": "Arshdeep Singh",
-          "role": "bowler",
+          "id": "pbks-18",
+          "name": "Vishnu Vinod",
+          "role": "wicketkeeper",
           "nationality": "IND"
+        },
+        {
+          "id": "pbks-17",
+          "name": "Suryansh Shedge",
+          "role": "all-rounder",
+          "nationality": "IND"
+        },
+        {
+          "id": "pbks-23",
+          "name": "Cooper Connolly",
+          "role": "all-rounder",
+          "nationality": "AUS"
+        },
+        {
+          "id": "pbks-14",
+          "name": "Azmatullah Omarzai",
+          "role": "all-rounder",
+          "nationality": "AFG"
+        },
+        {
+          "id": "pbks-8",
+          "name": "Harpreet Brar",
+          "role": "all-rounder",
+          "nationality": "IND"
+        },
+        {
+          "id": "pbks-13",
+          "name": "Xavier Bartlett",
+          "role": "bowler",
+          "nationality": "AUS"
+        },
+        {
+          "id": "pbks-26",
+          "name": "Mitchell Owen",
+          "role": "all-rounder",
+          "nationality": "AUS"
         },
         {
           "id": "pbks-4",
           "name": "Marcus Stoinis",
           "role": "all-rounder",
           "nationality": "AUS"
-        },
-        {
-          "id": "pbks-5",
-          "name": "Prabhsimran Singh",
-          "role": "wicketkeeper",
-          "nationality": "IND"
         },
         {
           "id": "pbks-6",
@@ -992,75 +1028,15 @@
           "nationality": "IND"
         },
         {
-          "id": "pbks-8",
-          "name": "Harpreet Brar",
+          "id": "pbks-27",
+          "name": "Praveen Dubey",
           "role": "all-rounder",
-          "nationality": "IND"
-        },
-        {
-          "id": "pbks-9",
-          "name": "Musheer Khan",
-          "role": "batsman",
           "nationality": "IND"
         },
         {
           "id": "pbks-10",
           "name": "Shashank Singh",
-          "role": "all-rounder",
-          "nationality": "IND"
-        },
-        {
-          "id": "pbks-11",
-          "name": "Marco Jansen",
-          "role": "all-rounder",
-          "nationality": "RSA"
-        },
-        {
-          "id": "pbks-12",
-          "name": "Lockie Ferguson",
-          "role": "bowler",
-          "nationality": "NZ"
-        },
-        {
-          "id": "pbks-13",
-          "name": "Xavier Bartlett",
-          "role": "bowler",
-          "nationality": "AUS"
-        },
-        {
-          "id": "pbks-14",
-          "name": "Azmatullah Omarzai",
-          "role": "all-rounder",
-          "nationality": "AFG"
-        },
-        {
-          "id": "pbks-15",
-          "name": "Harnoor Singh Pannu",
           "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "pbks-16",
-          "name": "Mitch Owen",
-          "role": "batsman",
-          "nationality": "AUS"
-        },
-        {
-          "id": "pbks-17",
-          "name": "Suryansh Shedge",
-          "role": "all-rounder",
-          "nationality": "IND"
-        },
-        {
-          "id": "pbks-18",
-          "name": "Vishnu Vinod",
-          "role": "wicketkeeper",
-          "nationality": "IND"
-        },
-        {
-          "id": "pbks-19",
-          "name": "Vyshak Vijaykumar",
-          "role": "bowler",
           "nationality": "IND"
         },
         {
@@ -1070,9 +1046,51 @@
           "nationality": "IND"
         },
         {
+          "id": "pbks-24",
+          "name": "Vishal Nishad",
+          "role": "all-rounder",
+          "nationality": "IND"
+        },
+        {
+          "id": "pbks-28",
+          "name": "Vijaykumar Vyshak",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "pbks-12",
+          "name": "Lockie Ferguson",
+          "role": "bowler",
+          "nationality": "NZ"
+        },
+        {
+          "id": "pbks-11",
+          "name": "Marco Jansen",
+          "role": "all-rounder",
+          "nationality": "RSA"
+        },
+        {
+          "id": "pbks-5",
+          "name": "Prabhsimran Singh",
+          "role": "wicketkeeper",
+          "nationality": "IND"
+        },
+        {
+          "id": "pbks-1",
+          "name": "Shreyas Iyer",
+          "role": "batsman",
+          "nationality": "IND"
+        },
+        {
+          "id": "pbks-9",
+          "name": "Musheer Khan",
+          "role": "all-rounder",
+          "nationality": "IND"
+        },
+        {
           "id": "pbks-21",
           "name": "Pyla Avinash",
-          "role": "bowler",
+          "role": "batsman",
           "nationality": "IND"
         },
         {
@@ -1082,21 +1100,156 @@
           "nationality": "AUS"
         },
         {
-          "id": "pbks-23",
-          "name": "Cooper Connolly",
-          "role": "all-rounder",
-          "nationality": "AUS"
-        },
+          "id": "pbks-29",
+          "name": "Harnoor Singh",
+          "role": "batsman",
+          "nationality": "IND"
+        }
+      ]
+    },
+    {
+      "id": "rcb",
+      "name": "Royal Challengers Bengaluru",
+      "shortName": "RCB",
+      "color": "#EC1C24",
+      "logo": "https://documents.iplt20.com/ipl/RCB/Logos/Logooutline/RCBoutline.png",
+      "players": [
         {
-          "id": "pbks-24",
-          "name": "Vishal Nishad",
+          "id": "rcb-12",
+          "name": "Suyash Sharma",
           "role": "bowler",
           "nationality": "IND"
         },
         {
-          "id": "pbks-25",
-          "name": "Pravin Dubey",
+          "id": "rcb-7",
+          "name": "Krunal Pandya",
+          "role": "all-rounder",
+          "nationality": "IND"
+        },
+        {
+          "id": "rcb-6",
+          "name": "Tim David",
+          "role": "batsman",
+          "nationality": "AUS"
+        },
+        {
+          "id": "rcb-13",
+          "name": "Abhinandan Singh",
           "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "rcb-9",
+          "name": "Bhuvneshwar Kumar",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "rcb-1",
+          "name": "Virat Kohli",
+          "role": "batsman",
+          "nationality": "IND"
+        },
+        {
+          "id": "rcb-21",
+          "name": "Jordan Cox",
+          "role": "batsman",
+          "nationality": "ENG"
+        },
+        {
+          "id": "rcb-17",
+          "name": "Swapnil Singh",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "rcb-18",
+          "name": "Venkatesh Iyer",
+          "role": "all-rounder",
+          "nationality": "IND"
+        },
+        {
+          "id": "rcb-20",
+          "name": "Jacob Duffy",
+          "role": "bowler",
+          "nationality": "NZ"
+        },
+        {
+          "id": "rcb-4",
+          "name": "Phil Salt",
+          "role": "wicketkeeper",
+          "nationality": "ENG"
+        },
+        {
+          "id": "rcb-3",
+          "name": "Devdutt Padikkal",
+          "role": "batsman",
+          "nationality": "IND"
+        },
+        {
+          "id": "rcb-11",
+          "name": "Josh Hazlewood",
+          "role": "bowler",
+          "nationality": "AUS"
+        },
+        {
+          "id": "rcb-26",
+          "name": "Rasikh Salam",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "rcb-8",
+          "name": "Romario Shepherd",
+          "role": "all-rounder",
+          "nationality": "WI"
+        },
+        {
+          "id": "rcb-5",
+          "name": "Jitesh Sharma",
+          "role": "wicketkeeper",
+          "nationality": "IND"
+        },
+        {
+          "id": "rcb-2",
+          "name": "Rajat Patidar",
+          "role": "batsman",
+          "nationality": "IND"
+        },
+        {
+          "id": "rcb-25",
+          "name": "Kanishk Chouhan",
+          "role": "all-rounder",
+          "nationality": "IND"
+        },
+        {
+          "id": "rcb-22",
+          "name": "Satvik Deswal",
+          "role": "all-rounder",
+          "nationality": "IND"
+        },
+        {
+          "id": "rcb-24",
+          "name": "Vihaan Malhotra",
+          "role": "all-rounder",
+          "nationality": "IND"
+        },
+        {
+          "id": "rcb-27",
+          "name": "Richard Gleeson",
+          "role": "bowler",
+          "nationality": "ENG"
+        },
+        {
+          "id": "rcb-23",
+          "name": "Vicky Ostwal",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "rcb-19",
+          "name": "Mangesh Yadav",
+          "role": "all-rounder",
           "nationality": "IND"
         }
       ]
@@ -1109,15 +1262,81 @@
       "logo": "https://documents.iplt20.com/ipl/RR/Logos/Logooutline/RRoutline.png",
       "players": [
         {
-          "id": "rr-1",
-          "name": "Yashasvi Jaiswal",
-          "role": "batsman",
+          "id": "rr-24",
+          "name": "Donovan Ferreira",
+          "role": "all-rounder",
+          "nationality": "RSA"
+        },
+        {
+          "id": "rr-25",
+          "name": "Vignesh Puthur",
+          "role": "bowler",
           "nationality": "IND"
         },
         {
           "id": "rr-2",
           "name": "Riyan Parag",
           "role": "all-rounder",
+          "nationality": "IND"
+        },
+        {
+          "id": "rr-26",
+          "name": "Lhuan-dre Pretorius",
+          "role": "wicketkeeper",
+          "nationality": "RSA"
+        },
+        {
+          "id": "rr-27",
+          "name": "Dasun Shanaka",
+          "role": "all-rounder",
+          "nationality": "SL"
+        },
+        {
+          "id": "rr-13",
+          "name": "Ravindra Jadeja",
+          "role": "all-rounder",
+          "nationality": "IND"
+        },
+        {
+          "id": "rr-11",
+          "name": "Kwena Maphaka",
+          "role": "bowler",
+          "nationality": "RSA"
+        },
+        {
+          "id": "rr-28",
+          "name": "Vaibhav Sooryavanshi",
+          "role": "batsman",
+          "nationality": "IND"
+        },
+        {
+          "id": "rr-29",
+          "name": "Yash Raj Punja",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "rr-30",
+          "name": "Brijesh Sharma",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "rr-12",
+          "name": "Nandre Burger",
+          "role": "bowler",
+          "nationality": "RSA"
+        },
+        {
+          "id": "rr-31",
+          "name": "Kuldeep Sen",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "rr-16",
+          "name": "Sandeep Sharma",
+          "role": "bowler",
           "nationality": "IND"
         },
         {
@@ -1133,34 +1352,10 @@
           "nationality": "ENG"
         },
         {
-          "id": "rr-5",
-          "name": "Shimron Hetmyer",
-          "role": "batsman",
-          "nationality": "WI"
-        },
-        {
-          "id": "rr-6",
-          "name": "Shubham Dubey",
-          "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "rr-7",
-          "name": "Vaibhav Suryavanshi",
-          "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "rr-8",
-          "name": "Lhuan-Dre Pretorius",
-          "role": "all-rounder",
-          "nationality": "RSA"
-        },
-        {
-          "id": "rr-9",
-          "name": "Yudhvir Singh Charak",
+          "id": "rr-32",
+          "name": "Adam Milne",
           "role": "bowler",
-          "nationality": "IND"
+          "nationality": "NZ"
         },
         {
           "id": "rr-10",
@@ -1169,239 +1364,50 @@
           "nationality": "IND"
         },
         {
-          "id": "rr-11",
-          "name": "Kwena Maphaka",
-          "role": "bowler",
-          "nationality": "RSA"
-        },
-        {
-          "id": "rr-12",
-          "name": "Nandre Burger",
-          "role": "bowler",
-          "nationality": "RSA"
-        },
-        {
-          "id": "rr-13",
-          "name": "Ravindra Jadeja",
-          "role": "all-rounder",
-          "nationality": "IND"
-        },
-        {
-          "id": "rr-14",
-          "name": "Sam Curran",
-          "role": "all-rounder",
-          "nationality": "ENG"
-        },
-        {
-          "id": "rr-15",
-          "name": "Maheesh Theekshana",
-          "role": "bowler",
-          "nationality": "SL"
-        },
-        {
-          "id": "rr-16",
-          "name": "Sandeep Sharma",
-          "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "rr-17",
-          "name": "Adam Zampa",
-          "role": "bowler",
-          "nationality": "AUS"
-        },
-        {
-          "id": "rr-18",
-          "name": "Fazalhaq Farooqi",
-          "role": "bowler",
-          "nationality": "AFG"
-        },
-        {
-          "id": "rr-19",
-          "name": "Wanindu Hasaranga",
-          "role": "all-rounder",
-          "nationality": "SL"
-        },
-        {
-          "id": "rr-20",
-          "name": "Nitish Rana",
+          "id": "rr-6",
+          "name": "Shubham Dubey",
           "role": "batsman",
           "nationality": "IND"
         },
         {
-          "id": "rr-21",
-          "name": "Kumar Kartikeya",
+          "id": "rr-33",
+          "name": "Yudhvir Singh",
           "role": "bowler",
           "nationality": "IND"
         },
         {
-          "id": "rr-22",
-          "name": "Akash Vashisht",
+          "id": "rr-34",
+          "name": "Sushant Mishra",
           "role": "bowler",
           "nationality": "IND"
         },
         {
-          "id": "rr-23",
-          "name": "Abhishek Sharma",
-          "role": "all-rounder",
+          "id": "rr-35",
+          "name": "Ravi Bishnoi",
+          "role": "bowler",
           "nationality": "IND"
-        }
-      ]
-    },
-    {
-      "id": "rcb",
-      "name": "Royal Challengers Bengaluru",
-      "shortName": "RCB",
-      "color": "#EC1C24",
-      "logo": "https://documents.iplt20.com/ipl/RCB/Logos/Logooutline/RCBoutline.png",
-      "players": [
+        },
         {
-          "id": "rcb-1",
-          "name": "Virat Kohli",
+          "id": "rr-1",
+          "name": "Yashasvi Jaiswal",
           "role": "batsman",
           "nationality": "IND"
         },
         {
-          "id": "rcb-2",
-          "name": "Rajat Patidar",
+          "id": "rr-5",
+          "name": "Shimron Hetmyer",
           "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "rcb-3",
-          "name": "Devdutt Padikkal",
-          "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "rcb-4",
-          "name": "Phil Salt",
-          "role": "wicketkeeper",
-          "nationality": "ENG"
-        },
-        {
-          "id": "rcb-5",
-          "name": "Jitesh Sharma",
-          "role": "wicketkeeper",
-          "nationality": "IND"
-        },
-        {
-          "id": "rcb-6",
-          "name": "Tim David",
-          "role": "batsman",
-          "nationality": "AUS"
-        },
-        {
-          "id": "rcb-7",
-          "name": "Krunal Pandya",
-          "role": "all-rounder",
-          "nationality": "IND"
-        },
-        {
-          "id": "rcb-8",
-          "name": "Romario Shepherd",
-          "role": "all-rounder",
           "nationality": "WI"
         },
         {
-          "id": "rcb-9",
-          "name": "Bhuvneshwar Kumar",
-          "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "rcb-10",
-          "name": "Yash Dayal",
-          "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "rcb-11",
-          "name": "Josh Hazlewood",
-          "role": "bowler",
-          "nationality": "AUS"
-        },
-        {
-          "id": "rcb-12",
-          "name": "Suyash Sharma",
-          "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "rcb-13",
-          "name": "Abhinandan Singh",
-          "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "rcb-14",
-          "name": "Jacob Bethell",
-          "role": "all-rounder",
-          "nationality": "ENG"
-        },
-        {
-          "id": "rcb-15",
-          "name": "Nuwan Thushara",
-          "role": "bowler",
-          "nationality": "SL"
-        },
-        {
-          "id": "rcb-16",
-          "name": "Rasikh Dar",
-          "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "rcb-17",
-          "name": "Swapnil Singh",
+          "id": "rr-36",
+          "name": "Emanjot Chahal",
           "role": "all-rounder",
           "nationality": "IND"
         },
         {
-          "id": "rcb-18",
-          "name": "Venkatesh Iyer",
-          "role": "all-rounder",
-          "nationality": "IND"
-        },
-        {
-          "id": "rcb-19",
-          "name": "Mangesh Yadav",
-          "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "rcb-20",
-          "name": "Jacob Duffy",
-          "role": "bowler",
-          "nationality": "NZ"
-        },
-        {
-          "id": "rcb-21",
-          "name": "Jordan Cox",
-          "role": "wicketkeeper",
-          "nationality": "ENG"
-        },
-        {
-          "id": "rcb-22",
-          "name": "Satvik Deswal",
-          "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "rcb-23",
-          "name": "Vicky Ostwal",
-          "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "rcb-24",
-          "name": "Vihaan Malhotra",
-          "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "rcb-25",
-          "name": "Kanishk Chouhan",
+          "id": "rr-37",
+          "name": "Aman Rao",
           "role": "batsman",
           "nationality": "IND"
         }
@@ -1415,51 +1421,39 @@
       "logo": "https://documents.iplt20.com/ipl/SRH/Logos/Logooutline/SRHoutline.png",
       "players": [
         {
-          "id": "srh-1",
-          "name": "Pat Cummins",
-          "role": "bowler",
-          "nationality": "AUS"
-        },
-        {
           "id": "srh-2",
           "name": "Abhishek Sharma",
           "role": "all-rounder",
           "nationality": "IND"
         },
         {
-          "id": "srh-3",
-          "name": "Travis Head",
-          "role": "batsman",
-          "nationality": "AUS"
-        },
-        {
-          "id": "srh-4",
-          "name": "Heinrich Klaasen",
-          "role": "wicketkeeper",
-          "nationality": "RSA"
-        },
-        {
-          "id": "srh-5",
-          "name": "Nitish Kumar Reddy",
+          "id": "srh-16",
+          "name": "Harsh Dubey",
           "role": "all-rounder",
           "nationality": "IND"
         },
         {
-          "id": "srh-6",
-          "name": "Ishan Kishan",
+          "id": "srh-10",
+          "name": "Smaran Ravichandran",
+          "role": "batsman",
+          "nationality": "IND"
+        },
+        {
+          "id": "srh-21",
+          "name": "Salil Arora",
           "role": "wicketkeeper",
           "nationality": "IND"
         },
         {
-          "id": "srh-7",
-          "name": "Brydon Carse",
+          "id": "srh-11",
+          "name": "Harshal Patel",
           "role": "all-rounder",
-          "nationality": "ENG"
+          "nationality": "IND"
         },
         {
-          "id": "srh-8",
-          "name": "Aniket Verma",
-          "role": "batsman",
+          "id": "srh-23",
+          "name": "Praful Hinge",
+          "role": "bowler",
           "nationality": "IND"
         },
         {
@@ -1469,33 +1463,9 @@
           "nationality": "SL"
         },
         {
-          "id": "srh-10",
-          "name": "Smaran Ravichandran",
-          "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "srh-11",
-          "name": "Harshal Patel",
-          "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "srh-12",
-          "name": "Jaydev Unadkat",
-          "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "srh-13",
-          "name": "Shivam Mavi",
-          "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "srh-14",
-          "name": "Eshan Malinga",
-          "role": "bowler",
+          "id": "srh-6",
+          "name": "Ishan Kishan",
+          "role": "wicketkeeper",
           "nationality": "IND"
         },
         {
@@ -1505,9 +1475,39 @@
           "nationality": "IND"
         },
         {
-          "id": "srh-16",
-          "name": "Harsh Dubey",
+          "id": "srh-1",
+          "name": "Pat Cummins",
           "role": "bowler",
+          "nationality": "AUS"
+        },
+        {
+          "id": "srh-18",
+          "name": "Krains Fuletra",
+          "role": "all-rounder",
+          "nationality": "IND"
+        },
+        {
+          "id": "srh-4",
+          "name": "Heinrich Klaasen",
+          "role": "wicketkeeper",
+          "nationality": "RSA"
+        },
+        {
+          "id": "srh-25",
+          "name": "Sakib Hussain",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "srh-3",
+          "name": "Travis Head",
+          "role": "batsman",
+          "nationality": "AUS"
+        },
+        {
+          "id": "srh-22",
+          "name": "Shivang Kumar",
+          "role": "all-rounder",
           "nationality": "IND"
         },
         {
@@ -1517,10 +1517,46 @@
           "nationality": "IND"
         },
         {
-          "id": "srh-18",
-          "name": "Krains Fuletra",
+          "id": "srh-5",
+          "name": "Nitish Kumar Reddy",
+          "role": "all-rounder",
+          "nationality": "IND"
+        },
+        {
+          "id": "srh-12",
+          "name": "Jaydev Unadkat",
           "role": "bowler",
           "nationality": "IND"
+        },
+        {
+          "id": "srh-24",
+          "name": "Onkar Tarmale",
+          "role": "bowler",
+          "nationality": "IND"
+        },
+        {
+          "id": "srh-14",
+          "name": "Eshan Malinga",
+          "role": "bowler",
+          "nationality": "SL"
+        },
+        {
+          "id": "srh-8",
+          "name": "Aniket Verma",
+          "role": "batsman",
+          "nationality": "IND"
+        },
+        {
+          "id": "srh-26",
+          "name": "RS Ambrish",
+          "role": "all-rounder",
+          "nationality": "IND"
+        },
+        {
+          "id": "srh-27",
+          "name": "Gerald Coetzee",
+          "role": "bowler",
+          "nationality": "RSA"
         },
         {
           "id": "srh-19",
@@ -1529,40 +1565,10 @@
           "nationality": "ENG"
         },
         {
-          "id": "srh-20",
-          "name": "Jack Edwards",
-          "role": "batsman",
-          "nationality": "AUS"
-        },
-        {
-          "id": "srh-21",
-          "name": "Salil Arora",
-          "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "srh-22",
-          "name": "Shivang Kumar",
+          "id": "srh-28",
+          "name": "Dilshan Madushanka",
           "role": "bowler",
-          "nationality": "IND"
-        },
-        {
-          "id": "srh-23",
-          "name": "Praful Hinge",
-          "role": "all-rounder",
-          "nationality": "IND"
-        },
-        {
-          "id": "srh-24",
-          "name": "Onkar Tarmale",
-          "role": "batsman",
-          "nationality": "IND"
-        },
-        {
-          "id": "srh-25",
-          "name": "Sakib Hussain",
-          "role": "bowler",
-          "nationality": "IND"
+          "nationality": "SL"
         }
       ]
     }

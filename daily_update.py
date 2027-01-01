@@ -1,8 +1,7 @@
 """
 IPL 2026 Daily Auto-Updater
 ============================
-- Scrapes IPL 2026 squad data from Cricbuzz (uses requests + BeautifulSoup, no Selenium needed)
-- Updates fixtures, results and playoff teams from Wikipedia
+- Updates squads, fixtures, results and playoff teams from Wikipedia
 - Auto-updates match statuses (completed / live / upcoming)
 - Writes updated data back to data.js and matches.js
 - Also pushes to Firebase Realtime Database (optional, skipped gracefully if auth fails)
@@ -41,9 +40,8 @@ log = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 try:
     import requests
-    from bs4 import BeautifulSoup
 except ImportError:
-    log.error("Missing dependencies. Run:  pip install requests beautifulsoup4")
+    log.error("Missing dependencies. Run:  pip install -r requirements.txt")
     sys.exit(1)
 
 # ---------------------------------------------------------------------------
@@ -54,25 +52,15 @@ MATCHES_JS    = os.path.join(BASE_DIR, "public", "matches.js")
 DATA_JSON     = os.path.join(BASE_DIR, "data.json")
 MATCHES_JSON  = os.path.join(BASE_DIR, "matches.json")
 
-# Cricbuzz IPL 2026 series page (update series ID if needed each season)
-# Series 9237 = IPL 2026 (verify at https://www.cricbuzz.com/cricket-series/9237/...)
-CRICBUZZ_SQUADS_URL = "https://www.cricbuzz.com/cricket-series/9237/indian-premier-league-2026/squads"
-# Fixtures and results come from the scorecards on this page (update each season)
+# Everything comes from Wikipedia's season pages (update SEASON each year)
+SEASON      = "2026"
 WIKI_API    = "https://en.wikipedia.org/w/api.php"
-WIKI_PAGE   = "2026 Indian Premier League"
+WIKI_PAGE   = f"{SEASON} Indian Premier League"
 MIN_MATCHES = 70  # the league stage alone; fewer means the page could not be read
+MIN_PLAYERS = 18  # smallest squad the IPL allows
 IST         = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
 
-HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/124.0.0.0 Safari/537.36"
-    ),
-    "Accept-Language": "en-US,en;q=0.9",
-}
-
-# IPL team mapping: Cricbuzz name → app config
+# IPL team mapping: team name → app config
 TEAM_CONFIG = {
     "Chennai Super Kings":        {"id": "csk",  "shortName": "CSK",  "color": "#FDB913", "logo": "https://documents.iplt20.com/ipl/CSK/Logos/Logooutline/CSKoutline.png"},
     "Delhi Capitals":             {"id": "dc",   "shortName": "DC",   "color": "#004C93", "logo": "https://documents.iplt20.com/ipl/DC/Logos/LogoOutline/DCoutline.png"},
@@ -87,218 +75,42 @@ TEAM_CONFIG = {
     "Sunrisers Hyderabad":        {"id": "srh",  "shortName": "SRH",  "color": "#FF822A", "logo": "https://documents.iplt20.com/ipl/SRH/Logos/Logooutline/SRHoutline.png"},
 }
 
-# Role keyword heuristics
-WICKETKEEPER_KEYWORDS = [
-    "dhoni", "pant", "samson", "pooran", "buttler", "klaasen", "de kock",
-    "kishan", "inglis", "wade", "gurbaz", "jurel", "rahul kl", "kl rahul",
-    "abishek porel", "prabhsimran", "urvil", "anuj rawat", "aryan juyal",
-    "robin minz", "ryan rickleton", "mayank rawat", "quinton", "phil salt",
-    "jitesh", "jordan cox", "fin allen", "finn allen", "tim seifert",
-    "anuj rawat", "kumar kushagra", "tom banton", "vishnu vinod",
-]
-BOWLER_KEYWORDS = [
-    "bumrah", "arshdeep", "siraj", "kuldeep", "bishnoi", "rabada", "starc",
-    "boult", "rashid", "pathirana", "mustafiz", "zampa", "wood", "archer",
-    "hazlewood", "cummins", "nortje", "ngidi", "farooqi", "noor ahmad",
-    "harshal", "chahal", "natarajan", "mukesh kumar", "chameera", "unadkat",
-    "umran", "vaibhav arora", "akash deep", "mavi", "yash dayal", "thushara",
-    "rasikh", "suyash", "theo", "matheesha", "kwena", "nandre burger",
-    "lockie", "xavier bartlett", "avinash", "dwarshuis", "vyshak",
-    "shardul thakur", "mavi", "deepak chahar", "ashley", "anshul kamboj",
-    "gurjapneet", "rahul chahar", "nathan ellis", "matt henry", "avesh",
-    "coetzee", "shamar joseph", "mohsin", "mayank yadav", "digvesh",
-    "prasidh", "gurnoor", "manav", "sai kishore", "luke wood",
-    "mukesh choudhary", "fergus", "vicky ostwal", "mangesh", "jacob duffy",
-    "tushar deshpande", "sandeep sharma", "yudhvir", "maphaka",
-    "harshal patel", "jaydev", "shivam mavi", "zeeshan", "harsh dubey",
-    "amit kumar", "smaran", "eshan malinga",
-]
-ALLROUNDER_KEYWORDS = [
-    "pandya", "jadeja", "axar", "sundar", "marsh", "maxwell", "curran",
-    "hasaranga", "shakib", "santner", "holder", "russell", "stoinis",
-    "green", "jansen", "narine", "ramandeep", "anukul", "rachin",
-    "washington sundar", "rahul tewatia", "nishant sindhu", "jason holder",
-    "glenn phillips", "jayant yadav", "arshad khan", "rovman powell",
-    "krunal", "venkatesh iyer", "jacob bethell", "romario shepherd",
-    "riyan parag", "shubham dubey", "lhuan-dre", "pretorius", "sam curran",
-    "wanindu", "abhishek sharma", "brydon carse", "kamindu mendis",
-    "liam livingstone", "shivam dube", "aman khan", "akeal hosein",
-    "zak foulkes", "jamie overton", "corbin bosch", "raj angad bawa",
-    "sherfane rutherford", "naman dhir", "will jacks", "mitchell santner",
-    "harpreet brar", "musheer", "marco jansen", "azmatullah", "suryansh",
-    "cooper connolly", "mitch owen", "himmat singh", "abdul samad",
-    "arshin", "mitchell marsh", "kayam", "praful hinge",
-]
-
-
-def guess_role(name: str) -> str:
-    n = name.lower()
-    if any(k in n for k in WICKETKEEPER_KEYWORDS):
-        return "wicketkeeper"
-    if any(k in n for k in BOWLER_KEYWORDS):
-        return "bowler"
-    if any(k in n for k in ALLROUNDER_KEYWORDS):
-        return "all-rounder"
-    return "batsman"
-
-
-def guess_nationality(name: str, team_id: str) -> str:
-    """Very simple nationality lookup by known player names."""
-    foreign_players = {
-        # AUS
-        "pat cummins": "AUS", "travis head": "AUS", "mitchell starc": "AUS",
-        "josh hazlewood": "AUS", "tim david": "AUS", "cameron green": "AUS",
-        "matthew short": "AUS", "mitch owen": "AUS", "xavier bartlett": "AUS",
-        "marcus stoinis": "AUS", "ben dwarshuis": "AUS", "cooper connolly": "AUS",
-        "jack edwards": "AUS", "glenn phillips": "NZ", "tom banton": "ENG",
-        # ENG
-        "jos buttler": "ENG", "phil salt": "ENG", "jacob bethell": "ENG",
-        "sam curran": "ENG", "jofra archer": "ENG", "ben duckett": "ENG",
-        "will jacks": "ENG", "jamie overton": "ENG", "zak foulkes": "NZ",
-        "matt henry": "NZ", "luke wood": "ENG", "kyle jamieson": "NZ",
-        "liam livingstone": "ENG", "brydon carse": "ENG", "jordan cox": "ENG",
-        # SA
-        "kagiso rabada": "RSA", "heinrich klaasen": "RSA", "david miller": "RSA",
-        "aiden markram": "RSA", "matthew breetzke": "RSA", "gerald coetzee": "RSA",
-        "lhuan-dre pretorius": "RSA", "kwena maphaka": "RSA",
-        "nandre burger": "RSA", "tristan stubbs": "RSA", "lungi ngidi": "RSA",
-        "corbin bosch": "RSA", "ryan rickleton": "RSA", "dewald brewis": "RSA",
-        # NZ
-        "trent boult": "NZ", "mitchell santner": "NZ", "rachin ravindra": "NZ",
-        "finn allen": "NZ", "tim seifert": "NZ", "lockie ferguson": "NZ",
-        "adam zampa": "AUS",
-        # WI
-        "nicholas pooran": "WI", "rovman powell": "WI", "sunil narine": "WI",
-        "shimron hetmyer": "WI", "jason holder": "WI", "romario shepherd": "WI",
-        "sherfane rutherford": "WI", "akeal hosein": "WI", "shamar joseph": "WI",
-        # AFG
-        "rashid khan": "AFG", "noor ahmad": "AFG", "azmatullah omarzai": "AFG",
-        "fazalhaq farooqi": "AFG", "allah ghafanzar": "AFG",
-        # SL
-        "wanindu hasaranga": "SL", "maheesh theekshana": "SL",
-        "nuwan thushara": "SL", "kamindu mendis": "SL",
-        "matheesha pathirana": "SL", "dushmantha chameera": "SL",
-        "pathum nissanka": "SL",
-        # BAN - none currently in IPL 2026
-    }
-    n = name.lower()
-    for k, v in foreign_players.items():
-        if k in n:
-            return v
-    return "IND"
+# Wikipedia country codes that differ from the ones the app uses
+COUNTRY_CODES = {"SA": "RSA", "WIN": "WI"}
 
 
 # ---------------------------------------------------------------------------
-# Part 1: Scrape IPL Squads
+# Wikipedia helpers
 # ---------------------------------------------------------------------------
 
-def fetch_page(url: str, retries: int = 3) -> str | None:
-    for attempt in range(retries):
-        try:
-            resp = requests.get(url, headers=HEADERS, timeout=20)
-            if resp.status_code == 200:
-                return resp.text
-            log.warning(f"HTTP {resp.status_code} for {url} (attempt {attempt+1})")
-        except Exception as e:
-            log.warning(f"Request error: {e} (attempt {attempt+1})")
-        time.sleep(3)
-    return None
+def wiki_pages(titles: list, lead_only: bool = False) -> dict:
+    """Wikitext of each page that exists, keyed by the title asked for (50 pages per request)."""
+    pages = {}
+    for i in range(0, len(titles), 50):
+        batch = titles[i:i + 50]
+        params = {"action": "query", "prop": "revisions", "rvprop": "content", "rvslots": "main",
+                  "redirects": 1, "format": "json", "formatversion": 2, "titles": "|".join(batch)}
+        if lead_only:
+            params["rvsection"] = 0
+        for attempt in range(3):
+            resp = requests.post(WIKI_API, data=params, timeout=30,
+                                 headers={"User-Agent": "ipl-squad-builder-updater/1.0"})
+            if resp.status_code != 429:
+                break
+            time.sleep(min(int(resp.headers.get("Retry-After", 10)), 60))
+        resp.raise_for_status()
+        query = resp.json()["query"]
+        text = {p["title"]: p["revisions"][0]["slots"]["main"]["content"]
+                for p in query["pages"] if "revisions" in p}
+        renamed = {r["from"]: r["to"] for r in query.get("normalized", []) + query.get("redirects", [])}
+        for title in batch:
+            target = title
+            while target in renamed:
+                target = renamed.pop(target)
+            if target in text:
+                pages[title] = text[target]
+    return pages
 
-
-def scrape_ipl_squads() -> list | None:
-    """
-    Scrapes IPL 2026 squads from Cricbuzz.
-    Returns a list of team dicts matching the data.js schema, or None on failure.
-    """
-    log.info("[NET] Fetching IPL squads from Cricbuzz...")
-    html = fetch_page(CRICBUZZ_SQUADS_URL)
-    if not html:
-        log.error("[FAIL] Could not fetch Cricbuzz squads page.")
-        return None
-
-    soup = BeautifulSoup(html, "html.parser")
-
-    # Find team blocks — Cricbuzz renders each team in a .cb-col-25 block
-    # Each team has a heading and a list of player links
-    teams_out = []
-    processed_ids = set()
-
-    # Try to find team sections; structure may vary slightly each season
-    team_sections = soup.select("div.cb-col.cb-col-100.cb-bg-white")
-    if not team_sections:
-        # Fallback: look for squad list wrappers
-        team_sections = soup.select("div.cb-squad-list-wrapper")
-
-    if not team_sections:
-        log.warning("⚠️ Could not find team sections in Cricbuzz HTML. Page structure may have changed.")
-        return None
-
-    for section in team_sections:
-        # Team name
-        name_el = section.select_one("h2.cb-col-100, div.cb-col-25 span, h3")
-        if not name_el:
-            continue
-        team_name = name_el.get_text(strip=True)
-        cfg = TEAM_CONFIG.get(team_name)
-        if not cfg:
-            # Try partial match
-            for k, v in TEAM_CONFIG.items():
-                if k.lower() in team_name.lower() or team_name.lower() in k.lower():
-                    cfg = v
-                    team_name = k
-                    break
-        if not cfg or cfg["id"] in processed_ids:
-            continue
-
-        # Player names
-        player_els = section.select("a.cb-col-84, div.cb-col-84 a, a[href*='/cricket-player/']")
-        if not player_els:
-            continue
-
-        players = []
-        seen = set()
-        for i, el in enumerate(player_els):
-            pname = el.get_text(strip=True)
-            if not pname or len(pname) < 3 or pname in seen:
-                continue
-            # Skip role headers like "BATTER", "BOWLER", etc.
-            if pname.upper() == pname and len(pname) < 15:
-                continue
-            seen.add(pname)
-            pid = f"{cfg['id']}-{i+1}"
-            players.append({
-                "id": pid,
-                "name": pname,
-                "role": guess_role(pname),
-                "nationality": guess_nationality(pname, cfg["id"]),
-            })
-
-        if len(players) < 5:
-            log.warning(f"[WARN] Only {len(players)} players found for {team_name} - skipping.")
-            continue
-
-        teams_out.append({
-            "id":        cfg["id"],
-            "name":      team_name,
-            "shortName": cfg["shortName"],
-            "color":     cfg["color"],
-            "logo":      cfg["logo"],
-            "players":   players,
-        })
-        processed_ids.add(cfg["id"])
-        log.info(f"   [OK] {team_name}: {len(players)} players")
-
-    if not teams_out:
-        log.warning("[WARN] No teams scraped - Cricbuzz page structure may have changed.")
-        return None
-
-    log.info(f"[OK] Scraped {len(teams_out)} teams.")
-    return teams_out
-
-
-# ---------------------------------------------------------------------------
-# Part 2: Update Match Statuses
-# ---------------------------------------------------------------------------
 
 def _plain(text: str) -> str:
     """Wikitext to plain text."""
@@ -307,6 +119,100 @@ def _plain(text: str) -> str:
     text = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]", r"\1", text)
     return re.sub(r"'{2,}", "", text).strip()
 
+
+# ---------------------------------------------------------------------------
+# Part 1: Squads
+# ---------------------------------------------------------------------------
+
+def parse_squad(wikitext: str) -> list:
+    """Players in a team page's Squad table, leaving out those who withdrew."""
+    table = re.search(r"^==\s*Squad\s*==.*?^\{\|(.*?)^\|\}", wikitext, flags=re.S | re.M)
+    players = []
+    for row in re.split(r"^\|-.*$", table.group(1), flags=re.M)[1:] if table else []:
+        cells = row.split("||")
+        country = re.search(r"\{\{cr\w*\|(\w+)", row)
+        if len(cells) < 6 or not country or "{{dagger}}" in row:
+            continue
+        link = re.search(r"\[\[([^|\]]+)", cells[1])
+        players.append({
+            "name": _plain(cells[1]),
+            "page": link.group(1) if link else None,
+            "nationality": COUNTRY_CODES.get(country.group(1), country.group(1)),
+            "bowls": "{{N/A" not in cells[5],
+        })
+    return players
+
+
+def parse_role(text: str) -> str | None:
+    text = text.lower()
+    if "keeper" in text:
+        return "wicketkeeper"
+    if re.search(r"all[- ]?round", text):
+        return "all-rounder"
+    if "bowl" in text:
+        return "bowler"
+    if "bat" in text:
+        return "batsman"
+    return None
+
+
+def player_role(player: dict, leads: dict) -> str:
+    """The role on the player's own page, or a guess for players without one."""
+    infobox = re.search(r"^\s*\|\s*role\s*=(.*)$", leads.get(player["page"], ""), flags=re.M)
+    role = parse_role(_plain(infobox.group(1))) if infobox else None
+    if not role:
+        role = "bowler" if player["bowls"] else "batsman"
+        log.info(f"   [GUESS] {player['name']}: {role}")
+    return role
+
+
+def fetch_squads(stored_teams: list) -> list | None:
+    """
+    Current squads, or None if they cannot be read.
+    Known players keep their stored id and role. The roles in data.json were checked against
+    several sources, so correct a wrong one there; only new players are looked up.
+    """
+    log.info("[NET] Fetching squads from Wikipedia...")
+    configs = {cfg["id"]: (name, cfg) for name, cfg in reversed(TEAM_CONFIG.items())}
+    try:
+        titles = {team_id: f"{SEASON} {name} season" for team_id, (name, _) in configs.items()}
+        pages = wiki_pages(list(titles.values()))
+        squads = {team_id: parse_squad(pages.get(title, "")) for team_id, title in titles.items()}
+        short = [team_id for team_id, players in squads.items() if len(players) < MIN_PLAYERS]
+        if short:
+            log.warning(f"[WARN] Could not read the squads of: {', '.join(short)}")
+            return None
+        known = {(t["id"], p["name"]): p for t in stored_teams for p in t["players"]}
+        new_pages = {p["page"] for team_id, players in squads.items() for p in players
+                     if p["page"] and (team_id, p["name"]) not in known}
+        leads = wiki_pages(sorted(new_pages), lead_only=True)
+    except Exception as e:
+        log.warning(f"[WARN] Could not fetch the squads: {e}")
+        return None
+
+    teams = []
+    for team_id in sorted(configs):
+        name, cfg = configs[team_id]
+        next_number = max((int(p["id"].split("-")[1]) for (t, _), p in known.items() if t == team_id), default=0) + 1
+        players = []
+        for player in squads[team_id]:
+            old = known.get((team_id, player["name"]))
+            players.append({
+                "id": old["id"] if old else f"{team_id}-{next_number}",
+                "name": player["name"],
+                "role": old["role"] if old else player_role(player, leads),
+                "nationality": player["nationality"],
+            })
+            next_number += not old
+        teams.append({"id": team_id, "name": name, "shortName": cfg["shortName"],
+                      "color": cfg["color"], "logo": cfg["logo"], "players": players})
+    log.info(f"[OK] {len(teams)} squads, {sum(len(t['players']) for t in teams)} players.")
+    return teams
+
+
+# ---------------------------------------------------------------------------
+# Part 2: Fixtures and results
+# ---------------------------------------------------------------------------
 
 def _match_blocks(wikitext: str):
     """Yield each {{Single-innings cricket match ...}} template, including nested ones."""
@@ -379,15 +285,7 @@ def fetch_schedule() -> list | None:
     """Fixtures, results and playoff teams from Wikipedia, or None if unavailable."""
     log.info("[NET] Fetching fixtures and results from Wikipedia...")
     try:
-        resp = requests.get(
-            WIKI_API,
-            params={"action": "parse", "page": WIKI_PAGE, "prop": "wikitext",
-                    "redirects": 1, "format": "json", "formatversion": 2},
-            headers={"User-Agent": "ipl-squad-builder-updater/1.0"},
-            timeout=20,
-        )
-        resp.raise_for_status()
-        matches = parse_schedule(resp.json()["parse"]["wikitext"])
+        matches = parse_schedule(wiki_pages([WIKI_PAGE])[WIKI_PAGE])
     except Exception as e:
         log.warning(f"[WARN] Could not fetch the schedule: {e}")
         return None
@@ -399,13 +297,13 @@ def fetch_schedule() -> list | None:
     return matches
 
 
-def load_matches() -> list:
-    """Load the last saved schedule."""
+def load_json(path: str, key: str) -> list:
+    """The last saved teams or matches."""
     try:
-        with open(MATCHES_JSON, "r", encoding="utf-8") as f:
-            return json.load(f)["matches"]
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)[key]
     except Exception as e:
-        log.warning(f"[WARN] Could not read matches.json: {e}")
+        log.warning(f"[WARN] Could not read {os.path.basename(path)}: {e}")
         return []
 
 
@@ -545,39 +443,19 @@ def main():
     log.info(f"   Time: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     log.info("=" * 60)
 
-    # --- Latest schedule, or the last saved one if it cannot be fetched ---
-    current_matches = fetch_schedule() or load_matches()
+    # Use the latest data, or the last saved copy of whatever cannot be fetched.
+    # Files are only rewritten when something changed.
+    teams = fetch_squads(load_json(DATA_JSON, "teams")) or load_json(DATA_JSON, "teams")
+    if teams != load_json(DATA_JSON, "teams"):
+        write_data_js(teams)
 
-    # --- Step 1: Try to scrape updated squad data ---
-    new_teams = scrape_ipl_squads()
+    matches = update_match_statuses(fetch_schedule() or load_json(MATCHES_JSON, "matches"))
+    if matches != load_json(MATCHES_JSON, "matches"):
+        write_matches_js(matches)
 
-    # If scraping fails, load existing teams from data.json as fallback
-    if not new_teams:
-        log.warning("[WARN] Squad scrape failed - keeping existing team data.")
-        try:
-            with open(DATA_JSON, "r", encoding="utf-8") as f:
-                existing = json.load(f)
-            new_teams = existing.get("teams", [])
-            log.info(f"[INFO] Loaded {len(new_teams)} teams from existing data.json.")
-        except Exception:
-            new_teams = []
-
-    # --- Step 2: Update match statuses ---
-    if current_matches:
-        updated_matches = update_match_statuses(current_matches)
-        write_matches_js(updated_matches)
-    else:
-        updated_matches = []
-
-    # --- Step 3: Write updated data.js ---
-    if new_teams:
-        write_data_js(new_teams)
-    else:
-        log.warning("[WARN] No team data available - data.js not updated.")
-
-    # --- Step 4: Firebase push (optional) ---
-    if new_teams and updated_matches:
-        push_to_firebase(new_teams, updated_matches)
+    # --- Firebase push (optional) ---
+    if teams and matches:
+        push_to_firebase(teams, matches)
 
     log.info("=" * 60)
     log.info("[DONE] Daily update complete.")
