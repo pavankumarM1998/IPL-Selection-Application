@@ -25,13 +25,14 @@ LOG_FILE = os.path.join(BASE_DIR, "daily_update.log")
 
 import io
 
-_file_handler   = logging.FileHandler(LOG_FILE, encoding="utf-8")
-_stream_handler = logging.StreamHandler(io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace"))
+_handlers = [logging.FileHandler(LOG_FILE, encoding="utf-8")]
+if sys.stdout:  # there is none under pythonw, which the scheduled task uses so that no window opens
+    _handlers.append(logging.StreamHandler(io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")))
 
 logging.basicConfig(
     level=logging.INFO,
     format="[%(asctime)s] %(levelname)s  %(message)s",
-    handlers=[_file_handler, _stream_handler],
+    handlers=_handlers,
 )
 log = logging.getLogger(__name__)
 
