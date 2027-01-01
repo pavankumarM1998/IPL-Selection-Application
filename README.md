@@ -9,7 +9,8 @@ A modern, interactive web application for building and managing IPL (Indian Prem
 
 *   **Team Selection:** Browse and select from all major IPL franchises (CSK, MI, RCB, etc.).
 *   **Interactive Squad Builder:**
-    *   Drag and drop interface (implied).
+    *   Tap or click a player to add them, tap two places to swap them, or drag with a mouse.
+    *   An unfinished team is kept on the device until it is saved or cleared.
     *   **Rule Validation:** Enforces 11-player limit and maximum 4 overseas players rule.
     *   **Impact Player:** Dedicated slot for the Impact Player rule.
 *   **Match Schedule:** View the IPL fixture list with filtering (League, Playoffs, Upcoming).
@@ -61,7 +62,9 @@ Everything in `public/` is published to the live site. Nothing outside it is, so
 *   `public/index.html`: Main entry point and layout.
 *   `public/styles.css`: All visual styling (Glassmorphism, Grid/Flex layouts).
 *   `public/app.js`: Core application logic (Navigation, Initialization).
-*   `public/squad-manager.js`: Logic for managing Team/Player selection.
+*   `public/squad-board.js`: The player list and team sheet used by both the squad builder and the fantasy builder.
+*   `public/points-table.js`: The league table, worked out from the match results.
+*   `public/squad-manager.js`: Saves and loads squads in Firebase.
 *   `public/match-builder.js`: Logic for the Fantasy Match Builder feature.
 *   `public/saved-squads.js`: Handles loading/saving from Firebase Realtime DB.
 *   `public/auth.js`: Manages Google Sign-In and User Session.

@@ -3,7 +3,8 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0d1b3e">
     <title>IPL 2027 Cricket Squad Builder - Build Your Playing XI</title>
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="cricket_logo.svg">
@@ -12,9 +13,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=prediction_v42">
+    <link rel="stylesheet" href="styles.css?v=43">
 
 </head>
 
@@ -24,12 +25,9 @@
         <!-- Header -->
         <header class="app-header">
             <div class="header-content">
-                <div class="logo-section">
-                    <!-- Logo Removed from Header as per request -->
-                    <div class="logo-text">
-                        <h1>Cricket Squad Builder</h1>
-                        <p id="headerSubtitle">Choose Your Team</p>
-                    </div>
+                <div class="logo-text">
+                    <h1>Cricket Squad Builder</h1>
+                    <p id="headerSubtitle">Build your dream team</p>
                 </div>
                 <div class="header-actions">
                     <!-- Main Navigation (Teams, Matches, Squads) -->
@@ -67,7 +65,6 @@
 
                     <!-- Builder Actions (Back, Save, Export) - Hidden by default -->
                     <div id="builderActions" class="nav-group hidden">
-                        <!-- Buttons injected by JS or defined here -->
                         <button class="btn-secondary" id="backBtn">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2">
@@ -100,7 +97,7 @@
                                 <path
                                     d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
                             </svg>
-                            Clear All
+                            Clear
                         </button>
                     </div>
 
@@ -129,153 +126,40 @@
         <!-- Home Screen - Team Selection -->
         <div id="homeScreen" class="home-screen">
             <div class="home-header">
-                <h2>Select Your Team</h2>
-                <p>Choose a team to build your Playing XI</p>
-                <label class="season-picker">Season <select class="season-select"></select></label>
+                <div>
+                    <h2 id="homeTitle">IPL</h2>
+                    <p id="homeDates"></p>
+                </div>
+                <p class="home-lead">Choose a team to build your Playing XI.</p>
+                <label class="select-field">Season <select class="season-select"></select></label>
             </div>
             <div class="teams-grid" id="teamsGrid">
                 <!-- Teams will be populated by JavaScript -->
             </div>
         </div>
 
-        <!-- Team Builder Screen -->
-        <div id="teamBuilderScreen" class="team-builder-screen hidden">
-            <main class="main-content">
-                <!-- Left Panel - Players List -->
-                <aside class="players-panel">
-                    <div class="panel-header">
-                        <h2 id="teamNameTitle">Team Players</h2>
-                        <div class="search-box">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <circle cx="11" cy="11" r="8" />
-                                <path d="M21 21l-4.35-4.35" />
-                            </svg>
-                            <input type="text" id="playerSearch" placeholder="Search players...">
-                        </div>
-                    </div>
-                    <div class="players-list" id="playersList">
-                        <!-- Players will be populated by JavaScript -->
-                    </div>
-                </aside>
-
-                <!-- Right Panel - Playing XI Board -->
-                <section class="playing-xi-panel">
-                    <div class="panel-header">
-                        <div class="xi-title">
-                            <h2>Playing XI</h2>
-                            <div class="xi-stats">
-                                <span class="stat-badge" id="playerCount">0 / 11</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="xi-board" id="xiBoard">
-                        <!-- Playing XI Slots -->
-                        <div class="xi-slots">
-                            <div class="slot-label">Playing XI</div>
-                            <div class="slots-container" id="playingXI">
-                                <!-- Slots 1-11 will be generated by JavaScript -->
-                            </div>
-                        </div>
-
-                        <!-- Impact Player Slot -->
-                        <div class="xi-slots impact-section">
-                            <div class="slot-label">
-                                <span>Impact Player</span>
-                                <span class="label-badge">Optional</span>
-                            </div>
-                            <div class="slots-container" id="impactPlayerSlot">
-                                <!-- Impact player slot will be generated by JavaScript -->
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Warnings/Info Section -->
-                    <div class="info-section" id="infoSection">
-                        <div class="info-card">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <circle cx="12" cy="12" r="10" />
-                                <line x1="12" y1="16" x2="12" y2="12" />
-                                <line x1="12" y1="8" x2="12.01" y2="8" />
-                            </svg>
-                            <p>Drag and drop players to build your Playing XI</p>
-                        </div>
-                    </div>
-                </section>
-            </main>
+        <!-- Team Builder Screen (filled in by squad-board.js) -->
+        <div id="teamBuilderScreen" class="hidden">
+            <div class="builder"></div>
         </div>
 
-
-
-        <!-- Match Team Builder Screen -->
-        <div id="matchBuilderScreen" class="match-builder-screen hidden">
-            <div class="match-builder-container">
-                <!-- Match Header -->
-                <div class="match-builder-header">
-                    <button class="btn-secondary" id="backFromMatchBuilder">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2">
-                            <line x1="19" y1="12" x2="5" y2="12"></line>
-                            <polyline points="12 19 5 12 12 5"></polyline>
-                        </svg>
-                        Back to Matches
-                    </button>
-                    <div class="match-header-info" id="matchHeaderInfo">
-                        <!-- Match details will be populated by JavaScript -->
-                    </div>
-                </div>
-
-                <!-- Dual Team Builder -->
-                <div class="dual-builder-container">
-                    <!-- Team 1 Builder -->
-                    <div class="team-builder-side" id="team1Builder">
-                        <!-- Will be populated by JavaScript -->
-                    </div>
-
-                    <!-- Center Divider -->
-                    <div class="team-builder-divider">
-                        <div class="vs-badge">VS</div>
-                    </div>
-
-                    <!-- Team 2 Builder -->
-                    <div class="team-builder-side" id="team2Builder">
-                        <!-- Will be populated by JavaScript -->
-                    </div>
-                </div>
-
-                <!-- Match Actions -->
-                <div class="match-actions">
-                    <button class="btn-primary" id="saveMatchLineup">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2">
-                            <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"></path>
-                            <polyline points="17 21 17 13 7 13 7 21"></polyline>
-                            <polyline points="7 3 7 8 15 8"></polyline>
-                        </svg>
-                        Save Match Lineup
-                    </button>
-                    <button class="btn-secondary" id="exportMatchLineup">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2">
-                            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
-                            <polyline points="7 10 12 15 17 10" />
-                            <line x1="12" y1="15" x2="12" y2="3" />
-                        </svg>
-                        Export
-                    </button>
-                </div>
+        <!-- Fantasy Builder Screen (filled in by squad-board.js) -->
+        <div id="matchBuilderScreen" class="hidden">
+            <div class="match-builder-header">
+                <button type="button" class="btn-secondary" id="backFromMatchBuilder">Back to matches</button>
+                <div id="matchHeaderInfo"></div>
+                <button type="button" class="btn-primary" id="saveFantasyBtn">Save team</button>
             </div>
+            <div class="builder"></div>
         </div>
 
         <!-- Authentication Modal -->
         <div id="authModal" class="modal hidden">
             <div class="modal-overlay" id="closeAuthModal"></div>
             <div class="modal-content auth-modal-content">
-                <button class="modal-close-btn" id="closeAuthModalBtn">&#x2715;</button>
-                <h2>Sign In to Save Squads</h2>
-                <p>Save and sync your squads across devices.</p>
+                <button class="modal-close-btn" id="closeAuthModalBtn" aria-label="Close">&#x2715;</button>
+                <h2>Sign in to save squads</h2>
+                <p>Your squads and votes follow you to any device.</p>
 
                 <!-- Google Sign-In -->
                 <button id="googleSignInBtn" class="btn-google">
@@ -321,93 +205,69 @@
         </div>
 
         <!-- Saved Squads Screen -->
-        <div id="savedSquadsScreen" class="saved-squads-screen hidden">
-            <div class="squads-container">
-                <div class="squads-header">
-                    <h2>My Saved Squads</h2>
-                    <button class="btn-secondary" id="backFromSquadsBtn">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2">
-                            <line x1="19" y1="12" x2="5" y2="12"></line>
-                            <polyline points="12 19 5 12 12 5"></polyline>
-                        </svg>
-                        Back
-                    </button>
-                </div>
-                <div id="squadsList" class="squads-list">
-                    <!-- Squads will be populated by JavaScript -->
-                </div>
+        <div id="savedSquadsScreen" class="hidden">
+            <h2 class="screen-title">My saved squads</h2>
+            <div id="squadsList" class="squads-list">
+                <!-- Squads will be populated by JavaScript -->
             </div>
         </div>
 
         <!-- Matches Screen -->
-        <div id="matchesScreen" class="matches-screen hidden">
-            <div class="matches-container">
-
-                <!-- Matches Panel -->
-                <div id="fixturesPanel" class="matches-panel active-panel">
-                    <label class="season-picker">Season <select class="season-select"></select></label>
-                    <!-- Filter Tabs -->
-                    <div class="match-filters">
-                        <button class="filter-tab active" data-filter="all">All Matches</button>
-                        <button class="filter-tab" data-filter="upcoming">Upcoming</button>
-                        <button class="filter-tab" data-filter="league">League Stage</button>
-                        <button class="filter-tab" data-filter="playoff">Playoffs</button>
-                    </div>
-                    <!-- Matches List -->
-                    <div class="matches-list" id="matchesList">
-                        <!-- Matches will be populated by JavaScript -->
-                    </div>
+        <div id="matchesScreen" class="hidden">
+            <div class="matches-toolbar">
+                <div class="match-filters">
+                    <button type="button" class="filter-tab active" data-filter="all">All</button>
+                    <button type="button" class="filter-tab" data-filter="upcoming">Upcoming</button>
+                    <button type="button" class="filter-tab" data-filter="league">League</button>
+                    <button type="button" class="filter-tab" data-filter="playoff">Playoffs</button>
+                    <button type="button" class="filter-tab" data-filter="table"><span class="wide-only">Points </span>table</button>
                 </div>
+                <label class="select-field">Season <select class="season-select"></select></label>
+                <label class="select-field">Team <select id="teamFilter"></select></label>
+            </div>
+            <div class="matches-list" id="matchesList">
+                <!-- Matches will be populated by JavaScript -->
             </div>
         </div>
 
-        <!-- Footer -->
         <footer class="app-footer">
-            <p>&copy; 2026 Cricket Squad Builder. All Rights Reserved.</p>
+            <p>&copy; 2026–2027 Cricket Squad Builder. All Rights Reserved.</p>
         </footer>
+
         <!-- AI Analysis Modal -->
-        <div id="aiAnalysisModal" class="ai-modal-overlay hidden">
-            <div class="ai-modal-content">
+        <div id="aiAnalysisModal" class="modal hidden">
+            <div class="modal-content ai-modal-content">
+                <button id="closeAiModalBtn" class="modal-close-btn" aria-label="Close">&#x2715;</button>
                 <div class="ai-modal-header">
-                    <h2>Match Analysis</h2>
-                    <button id="closeAiModalBtn" class="btn-close-modal">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <line x1="18" y1="6" x2="6" y2="18"></line>
-                            <line x1="6" y1="6" x2="18" y2="18"></line>
-                        </svg>
-                    </button>
+                    <h2>Match analysis</h2>
+                    <p>Written by AI. It can be wrong, so check anything that matters.</p>
                 </div>
-                <div id="aiModalBody" class="ai-modal-body">
-                    <!-- AI Content injected here -->
-                </div>
+                <div id="aiModalBody" class="ai-modal-body"></div>
             </div>
         </div>
 
+        <div id="toasts" aria-live="polite"></div>
     </div>
-
 
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <link rel="stylesheet" href="styles.css">
 
     <!-- Firebase Configuration -->
     <script src="firebase-config.js"></script>
 
     <!-- Scripts -->
-    <!-- data.js is already loaded in head, removing duplicate or keeping here? Best to keep at bottom for blocking -->
     <script src="data.js?v=22"></script>
     <script src="matches.js?v=21"></script>
     <script src="seasons/2027.js?v=1"></script>
-    <!-- Modals -->
-    <script src="auth.js?v=40"></script>
+    <script src="auth.js?v=41"></script>
     <script src="squad-manager.js?v=43"></script>
-    <script src="saved-squads.js?v=43"></script>
-    <script src="match-builder.js?v=42"></script>
-    <script src="app.js?v=45"></script>
+    <script src="saved-squads.js?v=44"></script>
+    <script src="squad-board.js?v=1"></script>
+    <script src="points-table.js?v=1"></script>
+    <script src="match-builder.js?v=43"></script>
+    <script src="app.js?v=46"></script>
 </body>
 </html>

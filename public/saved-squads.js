@@ -4,15 +4,6 @@
 class SavedSquadsScreen {
     constructor(app) {
         this.app = app;
-        this.setupEventListeners();
-    }
-
-    setupEventListeners() {
-        // Back button
-        const backBtn = document.getElementById('backFromSquadsBtn');
-        if (backBtn) {
-            backBtn.addEventListener('click', () => this.hide());
-        }
     }
 
     async show() {
@@ -22,40 +13,10 @@ class SavedSquadsScreen {
             return;
         }
 
-        // Hide all other screens
-        document.getElementById('homeScreen').classList.add('hidden');
-        document.getElementById('teamBuilderScreen').classList.add('hidden');
-        document.getElementById('matchesScreen').classList.add('hidden');
-        document.getElementById('matchBuilderScreen').classList.add('hidden');
-        document.getElementById('savedSquadsScreen').classList.remove('hidden');
-
-        // Swap the builder buttons (Save, Export...) back to the main navigation
-        const mainNav = document.getElementById('mainNav');
-        const builderActions = document.getElementById('builderActions');
-        mainNav.classList.remove('hidden');
-        mainNav.style.display = 'flex';
-        builderActions.classList.add('hidden');
-
-        // Update header
-        document.getElementById('headerSubtitle').textContent = 'My Saved Squads';
+        this.app.showScreen('savedSquadsScreen', 'My saved squads');
 
         // Load and display squads
         await this.loadSquads();
-    }
-
-    hide() {
-        if (this.app && this.app.teamSelector) {
-            this.app.teamSelector.showHomeScreen();
-        } else {
-            console.error('App or TeamSelector not initialized');
-            // Fallback manual toggle if something is wrong
-            document.getElementById('savedSquadsScreen').classList.add('hidden');
-            document.getElementById('savedSquadsScreen').style.display = 'none';
-            document.getElementById('homeScreen').classList.remove('hidden');
-            document.getElementById('homeScreen').style.display = 'block';
-            const mainNav = document.getElementById('mainNav');
-            if (mainNav) { mainNav.classList.remove('hidden'); mainNav.style.display = 'flex'; }
-        }
     }
 
     async loadSquads() {
@@ -70,9 +31,9 @@ class SavedSquadsScreen {
 
             if (squads.length === 0 && fantasyTeams.length === 0) {
                 squadsList.innerHTML = `
-                    <div style="text-align: center; padding: 3rem; color: var(--color-text-secondary);">
-                        <p style="font-size: 1.2rem; margin-bottom: 1rem;">📋 No saved squads yet</p>
-                        <p>Build a Playing XI and save it to see it here!</p>
+                    <div class="empty-message">
+                        <h3>No saved squads yet</h3>
+                        <p>Build a Playing XI and save it to see it here.</p>
                     </div>
                 `;
                 return;
@@ -86,18 +47,13 @@ class SavedSquadsScreen {
 
             if (fantasyTeams.length > 0) {
                 const heading = document.createElement('h2');
-                heading.textContent = 'My Fantasy Teams';
-                heading.style.cssText = 'grid-column: 1 / -1; margin-top: 1rem;';
+                heading.textContent = 'My fantasy teams';
                 squadsList.appendChild(heading);
                 fantasyTeams.forEach(team => squadsList.appendChild(this.createFantasyCard(team)));
             }
         } catch (error) {
             console.error('Error loading squads:', error);
-            squadsList.innerHTML = `
-                <div style="text-align: center; padding: 3rem; color: var(--color-error);">
-                    <p>❌ Failed to load squads</p>
-                </div>
-            `;
+            squadsList.innerHTML = '<p class="empty-message">Your squads could not be loaded. Please try again.</p>';
         }
     }
 
@@ -120,30 +76,21 @@ class SavedSquadsScreen {
             }
         }
 
-        const playersCount = squad.players ? squad.players.filter(p => p !== null).length : 0;
-
+        const names = (squad.players || []).filter(Boolean).map(p => p.name);
+        card.style.setProperty('--team', squad.teamColor);
         card.innerHTML = `
             <div class="squad-card-header">
-                <img src="${squad.teamLogo}" alt="${squad.teamName}" class="squad-team-logo" 
-                     onerror="this.style.display='none'">
-                <div class="squad-info">
+                ${teamLogo({ shortName: (squad.teamId || '').toUpperCase(), logo: squad.teamLogo })}
+                <div>
                     <h3>${squad.name}</h3>
-                    <div class="squad-team-name">${squad.teamName} • IPL ${this.seasonOf(squad)}</div>
+                    <p class="squad-team-name">${squad.teamName} • IPL ${this.seasonOf(squad)}</p>
                 </div>
             </div>
-            <div class="squad-meta">
-                <span class="squad-date">📅 ${createdDate}</span>
-                <span class="squad-date">👥 ${playersCount} players${squad.impactPlayer ? ' + impact' : ''}</span>
-            </div>
-            <div class="squad-actions" style="margin-top: 1rem;">
-                <button class="btn-secondary btn-sm load-squad-btn" data-squad-id="${squad.id}">
-                    Load Squad
-                </button>
-                <button class="btn-icon delete" data-squad-id="${squad.id}">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path>
-                    </svg>
-                </button>
+            <p class="squad-players">${names.join(', ')}</p>
+            <p class="squad-date">${names.length} players${squad.impactPlayer ? ` + impact player ${squad.impactPlayer.name}` : ''} · Saved ${createdDate}</p>
+            <div class="squad-actions">
+                <button type="button" class="btn-primary load-squad-btn">Open squad</button>
+                <button type="button" class="btn-secondary delete">Delete</button>
             </div>
         `;
 
@@ -155,7 +102,7 @@ class SavedSquadsScreen {
         });
 
         // Delete button
-        const deleteBtn = card.querySelector('.btn-icon.delete');
+        const deleteBtn = card.querySelector('.delete');
         deleteBtn.addEventListener('click', async (e) => {
             e.stopPropagation();
             if (confirm(`Delete squad "${squad.name}"?`)) {
@@ -174,18 +121,18 @@ class SavedSquadsScreen {
         const card = document.createElement('div');
         card.className = 'squad-card fantasy-card';
         card.innerHTML = `
-            <div class="squad-card-header"><div class="squad-info"><h3></h3><div class="squad-team-name"></div></div></div>
-            <div class="squad-meta"><span class="squad-date"></span></div>
-            <div class="squad-actions" style="margin-top: 1rem;">
-                <button class="btn-secondary btn-sm open-fantasy-btn">Open Team</button>
-                <button class="btn-secondary btn-sm delete-fantasy-btn">Delete</button>
+            <div class="squad-card-header"><div><h3></h3><p class="squad-team-name"></p></div></div>
+            <p class="squad-players"></p>
+            <div class="squad-actions">
+                <button type="button" class="btn-primary open-fantasy-btn">Open team</button>
+                <button type="button" class="btn-secondary delete-fantasy-btn">Delete</button>
             </div>
         `;
         card.querySelector('h3').textContent = team.matchName;
         card.querySelector('.squad-team-name').textContent = match
             ? `IPL ${season} • ${match.description || `Match ${match.matchNumber}`} • ${new Date(`${match.date}T00:00:00`).toLocaleDateString()}`
             : 'This fixture is no longer in the schedule';
-        card.querySelector('.squad-date').textContent = `👥 ${Object.values(team.squad || {}).filter(Boolean).map(p => p.name).join(', ')}`;
+        card.querySelector('.squad-players').textContent = `${Object.values(team.squad || {}).filter(Boolean).map(p => p.name).join(', ')}`;
 
         const openBtn = card.querySelector('.open-fantasy-btn');
         if (match) openBtn.addEventListener('click', () => {
@@ -212,18 +159,13 @@ class SavedSquadsScreen {
         const season = this.seasonOf(squad);
         const team = this.app.seasons[season]?.teams.find(t => t.id === squad.teamId);
         if (!team) {
-            alert('Team not found!');
+            this.app.showToast('This team could not be found', 'error');
             return;
         }
         this.app.setSeason(season);
 
-        // Load the team and players
-        this.app.teamSelector.selectTeam(team);
         // Slots 0-10 are the Playing XI, slot 11 is the impact player
-        this.app.teamSelector.selectedPlayers = [...squad.players.slice(0, 11), squad.impactPlayer || null];
-        this.app.teamSelector.renderPlayingXI();
-        this.app.teamSelector.updatePlayerAvailability();
-        this.app.teamSelector.updateStats();
+        this.app.teamSelector.selectTeam(team, [...squad.players.slice(0, 11), squad.impactPlayer || null]);
     }
 
     async deleteSquad(squadId) {

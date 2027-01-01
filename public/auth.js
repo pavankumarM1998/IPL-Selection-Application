@@ -155,8 +155,11 @@ class AuthManager {
             const userAvatar = document.getElementById('userAvatar');
             const userName = document.getElementById('userName');
 
-            if (userAvatar) userAvatar.src = user.photoURL || 'https://via.placeholder.com/40';
-            if (userName) userName.textContent = user.displayName || 'User';
+            if (userAvatar) {
+                userAvatar.src = user.photoURL || '';
+                userAvatar.classList.toggle('hidden', !user.photoURL);
+            }
+            if (userName) userName.textContent = user.displayName || (user.isAnonymous ? 'Guest' : (user.email || 'User').split('@')[0]);
         } else {
             // User is signed out
             authButton.classList.remove('hidden');
@@ -180,30 +183,8 @@ class AuthManager {
         }
     }
 
-    // Show toast notification
     showToast(message, type = 'info') {
-        const toast = document.createElement('div');
-        toast.className = `toast toast-${type}`;
-        toast.style.cssText = `
-            position: fixed;
-            top: 100px;
-            right: 30px;
-            background: ${type === 'success' ? 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)' : 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)'};
-            color: white;
-            padding: 1rem 1.5rem;
-            border-radius: 12px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
-            z-index: 1000;
-            animation: slideIn 0.3s ease;
-            font-weight: 500;
-        `;
-        toast.textContent = message;
-        document.body.appendChild(toast);
-
-        setTimeout(() => {
-            toast.style.animation = 'slideOut 0.3s ease';
-            setTimeout(() => toast.remove(), 300);
-        }, 3000);
+        window.app.showToast(message, type);
     }
 
     // Check if user is authenticated
