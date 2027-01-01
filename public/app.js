@@ -1039,6 +1039,7 @@ class MatchSchedule {
                 if (this.currentFilter === 'upcoming') {
                     return match.status === 'upcoming' && match.team1 !== 'TBA';
                 }
+                if (this.currentFilter === 'playoff') return match.category !== 'league';
                 return match.category === this.currentFilter;
             });
         }
@@ -1178,7 +1179,7 @@ class MatchSchedule {
         const card = document.createElement('div');
         card.className = `match-card ${match.category} ${match.status === 'completed' ? 'match-completed' : ''}`;
 
-        const matchDate = new Date(match.date);
+        const matchDate = new Date(`${match.date}T00:00:00`);
         const dateStr = matchDate.toLocaleDateString('en-US', {
             weekday: 'short', year: 'numeric', month: 'short', day: 'numeric'
         });
@@ -1414,7 +1415,7 @@ class MatchSchedule {
         const team2Data = this.app.data.teams.find(t => t.id === match.team2.toLowerCase())
             || { shortName: match.team2, color: '#f093fb' };
 
-        const matchDate = new Date(match.date);
+        const matchDate = new Date(`${match.date}T00:00:00`);
         const dateStr = matchDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 
         const { team1Votes = 0, team2Votes = 0, userVote = null } = matchData;

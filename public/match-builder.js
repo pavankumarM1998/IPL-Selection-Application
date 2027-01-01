@@ -50,7 +50,7 @@ class MatchTeamBuilder {
 
     renderMatchHeader() {
         const headerInfo = document.getElementById('matchHeaderInfo');
-        const matchDate = new Date(this.selectedMatch.date);
+        const matchDate = new Date(`${this.selectedMatch.date}T00:00:00`);
         const dateStr = matchDate.toLocaleDateString('en-US', {
             weekday: 'short', year: 'numeric', month: 'short', day: 'numeric'
         });
