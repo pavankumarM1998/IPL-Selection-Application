@@ -7,7 +7,6 @@ const iplData = {
         "name": "Chennai Super Kings",
         "shortName": "CSK",
         "color": "#FDB913",
-        "logo": "https://documents.iplt20.com/ipl/CSK/Logos/Logooutline/CSKoutline.png",
         "players": [
             {
                 "id": "csk-24",
@@ -166,7 +165,6 @@ const iplData = {
         "name": "Delhi Capitals",
         "shortName": "DC",
         "color": "#004C93",
-        "logo": "https://documents.iplt20.com/ipl/DC/Logos/LogoOutline/DCoutline.png",
         "players": [
             {
                 "id": "dc-1",
@@ -325,7 +323,6 @@ const iplData = {
         "name": "Gujarat Titans",
         "shortName": "GT",
         "color": "#1C2F4C",
-        "logo": "https://documents.iplt20.com/ipl/GT/Logos/Logooutline/GToutline.png",
         "players": [
             {
                 "id": "gt-18",
@@ -484,7 +481,6 @@ const iplData = {
         "name": "Kolkata Knight Riders",
         "shortName": "KKR",
         "color": "#3A225D",
-        "logo": "https://documents.iplt20.com/ipl/KKR/Logos/Logooutline/KKRoutline.png",
         "players": [
             {
                 "id": "kkr-10",
@@ -643,7 +639,6 @@ const iplData = {
         "name": "Lucknow Super Giants",
         "shortName": "LSG",
         "color": "#00A1E4",
-        "logo": "https://documents.iplt20.com/ipl/LSG/Logos/Logooutline/LSGoutline.png",
         "players": [
             {
                 "id": "lsg-15",
@@ -796,7 +791,6 @@ const iplData = {
         "name": "Mumbai Indians",
         "shortName": "MI",
         "color": "#004BA0",
-        "logo": "https://documents.iplt20.com/ipl/MI/Logos/Logooutline/MIoutline.png",
         "players": [
             {
                 "id": "mi-26",
@@ -955,7 +949,6 @@ const iplData = {
         "name": "Punjab Kings",
         "shortName": "PBKS",
         "color": "#ED1B24",
-        "logo": "https://documents.iplt20.com/ipl/PBKS/Logos/Logooutline/PBKSoutline.png",
         "players": [
             {
                 "id": "pbks-3",
@@ -1114,7 +1107,6 @@ const iplData = {
         "name": "Royal Challengers Bengaluru",
         "shortName": "RCB",
         "color": "#EC1C24",
-        "logo": "https://documents.iplt20.com/ipl/RCB/Logos/Logooutline/RCBoutline.png",
         "players": [
             {
                 "id": "rcb-12",
@@ -1261,7 +1253,6 @@ const iplData = {
         "name": "Rajasthan Royals",
         "shortName": "RR",
         "color": "#EA1A85",
-        "logo": "https://documents.iplt20.com/ipl/RR/Logos/Logooutline/RRoutline.png",
         "players": [
             {
                 "id": "rr-24",
@@ -1420,7 +1411,6 @@ const iplData = {
         "name": "Sunrisers Hyderabad",
         "shortName": "SRH",
         "color": "#FF822A",
-        "logo": "https://documents.iplt20.com/ipl/SRH/Logos/Logooutline/SRHoutline.png",
         "players": [
             {
                 "id": "srh-2",

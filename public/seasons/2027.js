@@ -1,5 +1,5 @@
 // IPL 2027 squads and fixtures - Auto-updated by daily_update.py
-// Last updated: 2027-01-02 06:51:35
+// Last updated: 2027-01-02 07:37:47
 window.iplSeasons = window.iplSeasons || {};
 window.iplSeasons["2027"] = {
     "dates": "27 March – 30 May 2027",
@@ -9,7 +9,6 @@ window.iplSeasons["2027"] = {
             "name": "Chennai Super Kings",
             "shortName": "CSK",
             "color": "#FDB913",
-            "logo": "https://documents.iplt20.com/ipl/CSK/Logos/Logooutline/CSKoutline.png",
             "players": [
                 {
                     "id": "csk-2",
@@ -267,7 +266,6 @@ window.iplSeasons["2027"] = {
             "name": "Delhi Capitals",
             "shortName": "DC",
             "color": "#004C93",
-            "logo": "https://documents.iplt20.com/ipl/DC/Logos/LogoOutline/DCoutline.png",
             "players": [
                 {
                     "id": "dc-1",
@@ -520,7 +518,6 @@ window.iplSeasons["2027"] = {
             "name": "Gujarat Titans",
             "shortName": "GT",
             "color": "#1C2F4C",
-            "logo": "https://documents.iplt20.com/ipl/GT/Logos/Logooutline/GToutline.png",
             "players": [
                 {
                     "id": "gt-1",
@@ -757,7 +754,6 @@ window.iplSeasons["2027"] = {
             "name": "Kolkata Knight Riders",
             "shortName": "KKR",
             "color": "#3A225D",
-            "logo": "https://documents.iplt20.com/ipl/KKR/Logos/Logooutline/KKRoutline.png",
             "players": [
                 {
                     "id": "kkr-31",
@@ -1011,7 +1007,6 @@ window.iplSeasons["2027"] = {
             "name": "Lucknow Super Giants",
             "shortName": "LSG",
             "color": "#00A1E4",
-            "logo": "https://documents.iplt20.com/ipl/LSG/Logos/Logooutline/LSGoutline.png",
             "players": [
                 {
                     "id": "lsg-1",
@@ -1267,7 +1262,6 @@ window.iplSeasons["2027"] = {
             "name": "Mumbai Indians",
             "shortName": "MI",
             "color": "#004BA0",
-            "logo": "https://documents.iplt20.com/ipl/MI/Logos/Logooutline/MIoutline.png",
             "players": [
                 {
                     "id": "mi-4",
@@ -1515,7 +1509,6 @@ window.iplSeasons["2027"] = {
             "name": "Punjab Kings",
             "shortName": "PBKS",
             "color": "#ED1B24",
-            "logo": "https://documents.iplt20.com/ipl/PBKS/Logos/Logooutline/PBKSoutline.png",
             "players": [
                 {
                     "id": "pbks-1",
@@ -1764,7 +1757,6 @@ window.iplSeasons["2027"] = {
             "name": "Royal Challengers Bengaluru",
             "shortName": "RCB",
             "color": "#EC1C24",
-            "logo": "https://documents.iplt20.com/ipl/RCB/Logos/Logooutline/RCBoutline.png",
             "players": [
                 {
                     "id": "rcb-13",
@@ -1995,7 +1987,6 @@ window.iplSeasons["2027"] = {
             "name": "Rajasthan Royals",
             "shortName": "RR",
             "color": "#EA1A85",
-            "logo": "https://documents.iplt20.com/ipl/RR/Logos/Logooutline/RRoutline.png",
             "players": [
                 {
                     "id": "rr-2",
@@ -2244,7 +2235,6 @@ window.iplSeasons["2027"] = {
             "name": "Sunrisers Hyderabad",
             "shortName": "SRH",
             "color": "#FF822A",
-            "logo": "https://documents.iplt20.com/ipl/SRH/Logos/Logooutline/SRHoutline.png",
             "players": [
                 {
                     "id": "srh-1",

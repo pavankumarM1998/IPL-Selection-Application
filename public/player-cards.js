@@ -147,7 +147,7 @@ class PlayerCards {
                 ${avatar(name, team.color, true)}
                 <div>
                     <h2>${name}${overseasIcon(player)}</h2>
-                    <p>${teamLogo(team)}${team.name}</p>
+                    <p>${teamBadge(team)}${team.name}</p>
                     <p>${ROLES[player.role].name}</p>
                 </div>
             </header>

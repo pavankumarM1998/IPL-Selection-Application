@@ -90,11 +90,11 @@ button:disabled { cursor: default; }
 
 /* ---- Shared pieces ---- */
 
-.team-logo {
+.team-badge {
     flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px;
     font-family: var(--display); font-weight: 700; font-size: 13px; color: var(--ink);
 }
-.team-logo img { width: 100%; height: 100%; object-fit: contain; }
+.team-badge svg { width: 100%; height: 100%; }
 
 /* A round photo over the player's initials */
 .avatar {
@@ -149,7 +149,7 @@ button:disabled { cursor: default; }
     transition: transform 0.15s, box-shadow 0.15s;
 }
 .team-card-home:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgb(13 27 62 / 14%); }
-.team-card-home .team-logo {
+.team-card-home .team-badge {
     align-self: stretch; width: auto; height: 148px; margin: 0 -12px 16px; padding: 20px; font-size: 40px;
     background: color-mix(in srgb, var(--team) 14%, #fff); border-bottom: 4px solid var(--team);
 }
@@ -197,7 +197,7 @@ button:disabled { cursor: default; }
 .top-buys span:last-child { font-size: 14px; color: var(--ink-2); }
 .change-card { border-top: 4px solid var(--team); }
 .change-card header { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
-.change-card header .team-logo { width: 48px; height: 48px; font-size: 18px; }
+.change-card header .team-badge { width: 48px; height: 48px; font-size: 18px; }
 .change-card h3 { font-size: 23px; }
 .change-card header p { font-size: 14px; color: var(--ink-2); }
 .change-lists { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; padding: 14px 18px 18px; font-size: 14px; }
@@ -326,7 +326,7 @@ button:disabled { cursor: default; }
 .pred-btn:not(:disabled):hover { border-color: var(--team); }
 .pred-btn.voted { border-color: var(--team); }
 .pred-btn.voted .pred-btn-name::after { content: ' ✓'; }
-.pred-btn .team-logo { width: 60px; height: 60px; font-size: 22px; }
+.pred-btn .team-badge { width: 60px; height: 60px; font-size: 22px; }
 .pred-btn-name { font-family: var(--display); font-weight: 700; font-size: 21px; line-height: 1; }
 .pred-vs { align-self: center; color: var(--ink-3); }
 .pred-prompt { margin-top: 10px; text-align: center; font-size: 14px; color: var(--ink-2); }
@@ -374,7 +374,7 @@ button:disabled { cursor: default; }
 .squads-list > h2 { grid-column: 1 / -1; margin-top: 16px; font-size: 28px; }
 .squad-card { --team: var(--navy); display: flex; flex-direction: column; gap: 12px; padding: 18px; background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--team); border-radius: var(--radius); }
 .squad-card-header { display: flex; align-items: center; gap: 14px; }
-.squad-card-header .team-logo { width: 52px; height: 52px; font-size: 20px; }
+.squad-card-header .team-badge { width: 52px; height: 52px; font-size: 20px; }
 .squad-card h3 { font-size: 23px; overflow-wrap: anywhere; }
 .squad-team-name, .squad-players, .squad-date { font-size: 14px; color: var(--ink-2); }
 .squad-date { color: var(--ink-3); font-size: 13px; }
@@ -410,7 +410,7 @@ button:disabled { cursor: default; }
 .profile-modal-content .profile-top h2 { padding: 0; font-size: 32px; }
 .profile-top h2 .overseas { width: 18px; height: 18px; fill: #fff; }
 .profile-modal-content .profile-top p { display: flex; align-items: center; gap: 8px; margin: 4px 0 0; font-size: 15px; color: #fff; }
-.profile-top .team-logo { width: 28px; height: 28px; border-radius: 50%; background: #fff; padding: 3px; }
+.profile-top .team-badge { width: 30px; height: 32px; }
 .profile-modal-content .modal-close-btn { top: 12px; right: 12px; color: #fff; }
 .profile-modal-content .modal-close-btn:hover { background: rgb(255 255 255 / 18%); }
 .profile-numbers { display: flex; border-bottom: 1px solid var(--line); background: var(--tint); }
@@ -506,7 +506,7 @@ button:disabled { cursor: default; }
     .top-buys li { grid-template-columns: 46px 1fr auto; align-items: center; gap: 12px; justify-items: start; }
     .top-buys .avatar { width: 46px; height: 46px; margin: 0; font-size: 18px; box-shadow: 0 0 0 2px var(--team); }
     .teams-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
-    .team-card-home .team-logo { height: 104px; padding: 14px; margin-bottom: 12px; }
+    .team-card-home .team-badge { height: 104px; padding: 14px; margin-bottom: 12px; }
     .team-card-home .team-name { font-size: 19px; }
     .team-players-count { font-size: 12px; }
 

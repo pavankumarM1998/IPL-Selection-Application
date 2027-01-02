@@ -13,7 +13,7 @@ function squadChangesHTML(teams) {
         const kept = team.players.length - arrived.length;
         return `
             <section class="change-card" style="--team:${team.color}">
-                <header>${teamLogo(team)}<div>
+                <header>${teamBadge(team)}<div>
                     <h3>${team.name}</h3>
                     <p>Kept ${kept} · ${arrived.length} in · ${left.length} out</p>
                 </div></header>

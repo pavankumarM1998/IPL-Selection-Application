@@ -56,7 +56,6 @@ class SquadManager {
                 teamId: squadData.teamId,
                 teamName: squadData.teamName,
                 teamColor: squadData.teamColor,
-                teamLogo: squadData.teamLogo,
                 players: squadData.players,
                 impactPlayer: squadData.impactPlayer || null,
                 captain: squadData.captain || null,

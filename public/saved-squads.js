@@ -88,7 +88,7 @@ class SavedSquadsScreen {
         card.style.setProperty('--team', squad.teamColor);
         card.innerHTML = `
             <div class="squad-card-header">
-                ${teamLogo({ shortName: (squad.teamId || '').toUpperCase(), logo: squad.teamLogo })}
+                ${teamBadge({ shortName: (squad.teamId || '').toUpperCase(), color: squad.teamColor })}
                 <div>
                     <h3>${squad.name}</h3>
                     <p class="squad-team-name">${squad.teamName} • IPL ${this.seasonOf(squad)}</p>

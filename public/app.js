@@ -1,10 +1,16 @@
 // PitchXI: the home screen, the match list and moving between screens
 
-// Team logo, or the team's short name if the picture cannot be loaded
-function teamLogo(team) {
-    return team.logo
-        ? `<span class="team-logo" data-name="${team.shortName}"><img src="${team.logo}" alt="" onerror="this.parentNode.textContent=this.parentNode.dataset.name"></span>`
-        : `<span class="team-logo">${team.shortName}</span>`;
+// A shield with the team's short name in its colour. The real logos belong to the teams, so they are not used.
+function teamBadge({ shortName, color }) {
+    const fill = /^#[0-9a-f]{6}$/i.test(color) ? color : '#6b7592';
+    const [r, g, b] = [1, 3, 5].map(i => (parseInt(fill.slice(i, i + 2), 16) / 255) ** 2.2);
+    // White letters, or navy ones where white would be hard to read
+    const ink = 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05) >= 3 ? '#fff' : '#0d1b3e';
+    return `<span class="team-badge" aria-hidden="true"><svg viewBox="0 0 80 88">
+        <path d="M40 3l35 9v34c0 19-14 31-35 39C19 77 5 65 5 46V12z" fill="${fill}" stroke="#fff" stroke-width="4"/>
+        <path d="M40 10l28 7v29c0 15-11 25-28 32C23 71 12 61 12 46V17z" fill="none" stroke="${ink}" stroke-opacity=".4" stroke-width="2"/>
+        <text x="40" y="53" text-anchor="middle" font-size="${shortName.length > 3 ? 26 : 32}" fill="${ink}">${shortName}</text>
+    </svg></span>`;
 }
 
 class TeamSelector extends SquadBoard {
@@ -96,7 +102,7 @@ class TeamSelector extends SquadBoard {
 
         const started = this.loadDraft(team).players.slice(0, 11).filter(Boolean).length;
         card.innerHTML = `
-            ${teamLogo(team)}
+            ${teamBadge(team)}
             <span class="team-name">${team.name}</span>
             <span class="team-players-count">${team.players.length} players · ${team.players.filter(isOverseas).length} overseas</span>
             ${started ? `<span class="team-draft">${started}/11 chosen</span>` : ''}
@@ -184,7 +190,6 @@ class TeamSelector extends SquadBoard {
                 teamId: this.selectedTeam.id,
                 teamName: this.selectedTeam.name,
                 teamColor: this.selectedTeam.color,
-                teamLogo: this.selectedTeam.logo,
                 players,
                 impactPlayer: this.selectedPlayers[11],
                 captain: this.captain,
@@ -359,7 +364,7 @@ class MatchSchedule {
                     <tbody>${rows.map((row, i) => `
                         <tr class="${i < 4 ? 'top-four' : ''}">
                             <td class="col-rank">${i + 1}</td>
-                            <td class="col-team"><button type="button" data-team="${row.team.id}" title="Show ${row.team.name} matches">${teamLogo(row.team)}<span class="long-name">${row.team.name}</span><span class="short-name">${row.team.shortName}</span></button></td>
+                            <td class="col-team"><button type="button" data-team="${row.team.id}" title="Show ${row.team.name} matches">${teamBadge(row.team)}<span class="long-name">${row.team.name}</span><span class="short-name">${row.team.shortName}</span></button></td>
                             <td>${row.played}</td><td>${row.won}</td><td>${row.lost}</td><td>${row.noResult}</td>
                             <td>${row.nrr > 0 ? '+' : row.nrr < 0 ? '−' : ''}${Math.abs(row.nrr).toFixed(3)}</td>
                             <td class="col-points">${row.points}</td>
@@ -497,7 +502,7 @@ class MatchSchedule {
             const outcome = !result || !result.winner ? '' : result.winner === id ? 'score-winner' : 'score-loser';
             return `
                 <div class="score-row ${outcome}" style="--team:${team.color}">
-                    ${teamLogo(team)}
+                    ${teamBadge(team)}
                     <span class="score-team-name">${team.shortName}</span>
                     ${result ? `<span class="score-runs">${runs || '–'}</span><span class="score-overs">${overs || ''}</span>` : ''}
                 </div>`;
@@ -616,7 +621,7 @@ class MatchSchedule {
             <div class="pred-buttons">
                 ${sides.map(({ key, id, team }) => `
                     <button type="button" class="pred-btn ${userVote === key ? 'voted' : ''}" id="${id}" style="--team:${team.color}" ${userVote ? 'disabled' : ''}>
-                        ${teamLogo(team)}<span class="pred-btn-name">${team.shortName}</span>
+                        ${teamBadge(team)}<span class="pred-btn-name">${team.shortName}</span>
                     </button>`).join('<span class="pred-vs">v</span>')}
             </div>
             ${userVote ? `

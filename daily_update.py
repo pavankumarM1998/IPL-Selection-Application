@@ -64,17 +64,17 @@ IST         = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
 
 # IPL team mapping: team name → app config
 TEAM_CONFIG = {
-    "Chennai Super Kings":        {"id": "csk",  "shortName": "CSK",  "color": "#FDB913", "logo": "https://documents.iplt20.com/ipl/CSK/Logos/Logooutline/CSKoutline.png"},
-    "Delhi Capitals":             {"id": "dc",   "shortName": "DC",   "color": "#004C93", "logo": "https://documents.iplt20.com/ipl/DC/Logos/LogoOutline/DCoutline.png"},
-    "Gujarat Titans":             {"id": "gt",   "shortName": "GT",   "color": "#1C2F4C", "logo": "https://documents.iplt20.com/ipl/GT/Logos/Logooutline/GToutline.png"},
-    "Kolkata Knight Riders":      {"id": "kkr",  "shortName": "KKR",  "color": "#3A225D", "logo": "https://documents.iplt20.com/ipl/KKR/Logos/Logooutline/KKRoutline.png"},
-    "Lucknow Super Giants":       {"id": "lsg",  "shortName": "LSG",  "color": "#00A1E4", "logo": "https://documents.iplt20.com/ipl/LSG/Logos/Logooutline/LSGoutline.png"},
-    "Mumbai Indians":             {"id": "mi",   "shortName": "MI",   "color": "#004BA0", "logo": "https://documents.iplt20.com/ipl/MI/Logos/Logooutline/MIoutline.png"},
-    "Punjab Kings":               {"id": "pbks", "shortName": "PBKS", "color": "#ED1B24", "logo": "https://documents.iplt20.com/ipl/PBKS/Logos/Logooutline/PBKSoutline.png"},
-    "Rajasthan Royals":           {"id": "rr",   "shortName": "RR",   "color": "#EA1A85", "logo": "https://documents.iplt20.com/ipl/RR/Logos/Logooutline/RRoutline.png"},
-    "Royal Challengers Bengaluru":{"id": "rcb",  "shortName": "RCB",  "color": "#EC1C24", "logo": "https://documents.iplt20.com/ipl/RCB/Logos/Logooutline/RCBoutline.png"},
-    "Royal Challengers Bangalore":{"id": "rcb",  "shortName": "RCB",  "color": "#EC1C24", "logo": "https://documents.iplt20.com/ipl/RCB/Logos/Logooutline/RCBoutline.png"},
-    "Sunrisers Hyderabad":        {"id": "srh",  "shortName": "SRH",  "color": "#FF822A", "logo": "https://documents.iplt20.com/ipl/SRH/Logos/Logooutline/SRHoutline.png"},
+    "Chennai Super Kings":        {"id": "csk",  "shortName": "CSK",  "color": "#FDB913"},
+    "Delhi Capitals":             {"id": "dc",   "shortName": "DC",   "color": "#004C93"},
+    "Gujarat Titans":             {"id": "gt",   "shortName": "GT",   "color": "#1C2F4C"},
+    "Kolkata Knight Riders":      {"id": "kkr",  "shortName": "KKR",  "color": "#3A225D"},
+    "Lucknow Super Giants":       {"id": "lsg",  "shortName": "LSG",  "color": "#00A1E4"},
+    "Mumbai Indians":             {"id": "mi",   "shortName": "MI",   "color": "#004BA0"},
+    "Punjab Kings":               {"id": "pbks", "shortName": "PBKS", "color": "#ED1B24"},
+    "Rajasthan Royals":           {"id": "rr",   "shortName": "RR",   "color": "#EA1A85"},
+    "Royal Challengers Bengaluru":{"id": "rcb",  "shortName": "RCB",  "color": "#EC1C24"},
+    "Royal Challengers Bangalore":{"id": "rcb",  "shortName": "RCB",  "color": "#EC1C24"},
+    "Sunrisers Hyderabad":        {"id": "srh",  "shortName": "SRH",  "color": "#FF822A"},
 }
 
 # Wikipedia country codes that differ from the ones the app uses
@@ -223,7 +223,7 @@ def fetch_squads(stored_teams: list) -> list | None:
         if before and before != after:
             log.info(f"   [SQUAD] {team_id}: in {sorted(after - before)}, out {sorted(before - after)}")
         teams.append({**stored.get(team_id, {}), "id": team_id, "name": name, "shortName": cfg["shortName"],
-                      "color": cfg["color"], "logo": cfg["logo"], "players": players})
+                      "color": cfg["color"], "players": players})
     log.info(f"[OK] {len(teams)} squads, {sum(len(t['players']) for t in teams)} players.")
     return teams
 
