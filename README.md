@@ -70,7 +70,7 @@ Everything in `public/` is published to the live site. Nothing outside it is, so
 
 ### How the daily update works
 
-1.  `daily_update.py` runs once a day: from Windows Task Scheduler (`setup_auto_update.ps1`), or on GitHub from the "IPL Daily Auto-Update" workflow.
+1.  `daily_update.py` runs on GitHub three times a day (08:40, 19:40 and 00:40 in India), from the "IPL Daily Auto-Update" workflow. No computer has to be on. It also runs after a change to the script itself. GitHub sends an email if a run fails, and pauses the schedule if the repository has no changes for 60 days; the Actions tab has a button to resume it. To run it from Windows Task Scheduler instead, use `setup_auto_update.ps1`, but not both at once.
 2.  It reads the season's page on Wikipedia for dates, fixtures, results and playoff teams, and each team's season page for its squad. A page that is missing or incomplete leaves the stored data as it was.
 3.  It marks each match as upcoming, live or completed, using Indian time.
 4.  If anything changed, it rewrites `seasons/2027.json` and `public/seasons/2027.js`.

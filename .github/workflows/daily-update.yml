@@ -1,13 +1,21 @@
 name: IPL Daily Auto-Update
 
 on:
-  # schedule:
-  #   # Run daily at 18:30 UTC (which is 00:00 IST / midnight IST)
-  #   - cron: '30 18 * * *'
+  schedule:
+    # 08:40, 19:40 and 00:40 in India: every morning, and after the afternoon and evening matches
+    - cron: '10 3,14,19 * * *'
+  push: # Try a change to the updater straight away
+    branches: [main]
+    paths:
+      - daily_update.py
+      - requirements.txt
+      - .github/workflows/daily-update.yml
   workflow_dispatch: # Allows manual trigger from GitHub UI
 
 permissions:
   contents: write # Allows pushing the updated files back to the repository
+
+concurrency: daily-update # One at a time
 
 jobs:
   update-schedule:
@@ -36,6 +44,7 @@ jobs:
         python daily_update.py
 
     - name: Commit and Push Changes
+      if: ${{ !cancelled() }} # The files can be right even if the database could not be reached
       run: |
         git config --global user.name "github-actions[bot]"
         git config --global user.email "github-actions[bot]@users.noreply.github.com"

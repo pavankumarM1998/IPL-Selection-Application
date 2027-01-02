@@ -111,11 +111,12 @@ def wiki_pages(titles: list, lead_only: bool = False) -> dict:
 
 
 def _plain(text: str) -> str:
-    """Wikitext to plain text."""
+    """Wikitext to plain text. Anyone can edit Wikipedia, so nothing that could act as HTML is let through."""
     text = re.sub(r"<ref[^>]*/>|<ref.*?</ref>|<!--.*?-->", "", text, flags=re.S)
     text = re.sub(r"\{\{[^{}]*\}\}", "", text)
     text = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]", r"\1", text)
-    return re.sub(r"'{2,}", "", text).strip()
+    text = re.sub(r"<[^>]*>", "", text)
+    return re.sub(r"'{2,}|[<>\"]", "", text).strip()
 
 
 # ---------------------------------------------------------------------------
@@ -387,8 +388,11 @@ window.iplSeasons["{SEASON}"] = {json.dumps(season, indent=4, ensure_ascii=False
 # Part 4: Optional Firebase push
 # ---------------------------------------------------------------------------
 
-def push_to_firebase(season: dict, checked: bool):
-    """checked: whether Wikipedia answered, so that the site can say when it was last checked."""
+def push_to_firebase(season: dict, checked: bool) -> bool:
+    """
+    checked: whether Wikipedia answered, so that the site can say when it was last checked.
+    False if the database should have been updated and was not.
+    """
     try:
         import firebase_admin
         from firebase_admin import credentials, db as rtdb
@@ -400,7 +404,7 @@ def push_to_firebase(season: dict, checked: bool):
 
         if not key_json and not os.path.exists(SERVICE_ACCOUNT):
             log.info("[INFO] Firebase service account not found - skipping Firebase push.")
-            return
+            return True
 
         if not firebase_admin._apps:
             cred = credentials.Certificate(json.loads(key_json) if key_json else SERVICE_ACCOUNT)
@@ -418,18 +422,22 @@ def push_to_firebase(season: dict, checked: bool):
         rtdb.reference(f"seasons/{SEASON}").update(live)
         rtdb.reference("metadata/last_updated").set(str(datetime.datetime.now()))
         log.info("[OK] Firebase Realtime Database updated.")
+        return True
 
     except ImportError:
         log.info("[INFO] firebase-admin not installed - skipping Firebase push.")
+        return True
     except Exception as e:
         log.warning(f"[WARN] Firebase push failed: {e}")
+        return False
 
 
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 
-def main():
+def main() -> int:
+    """0 if everything was checked and sent, or 1, which GitHub and Task Scheduler show as a failed run."""
     log.info("=" * 60)
     log.info(f"IPL {SEASON} Daily Update - Starting")
     log.info(f"   Time: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
@@ -448,13 +456,14 @@ def main():
         write_season(season)
 
     # --- Firebase push (optional) ---
-    if season["teams"]:
-        push_to_firebase(season, checked=dates is not None)
+    checked = dates is not None
+    sent = push_to_firebase(season, checked) if season["teams"] else False
 
     log.info("=" * 60)
-    log.info("[DONE] Daily update complete.")
+    log.info("[DONE] Daily update complete." if checked and sent else "[DONE] Finished with problems, see above.")
     log.info("=" * 60)
+    return 0 if checked and sent else 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
