@@ -95,6 +95,11 @@ button:disabled { cursor: default; }
     font-family: var(--display); font-weight: 700; font-size: 13px; color: var(--ink);
 }
 .team-badge svg { width: 100%; height: 100%; }
+.team-badge text { display: none; }
+.team-badge .emblem { transform: translate(40px, 41px) scale(0.98) translate(-24px, -24px); }
+/* Large enough to read: a smaller emblem with the short name under it */
+.team-badge.plain text, .team-card-home .team-badge text { display: inline; font-size: 18px; }
+.team-card-home .team-badge .emblem { transform: translate(40px, 34px) scale(0.72) translate(-24px, -24px); }
 
 /* A round photo over the player's initials */
 .avatar {

@@ -57,11 +57,12 @@ Everything in `public/` is published to the live site. Nothing outside it is, so
 *   `public/styles.css`: All visual styling.
 *   `public/app.js`: Core application logic (Navigation, Initialization).
 *   `public/squad-board.js`: The player list and team sheet used by both the squad builder and the fantasy builder.
+*   `public/team-badges.js`: The team badges, drawn for this site. Do not use the real logos or close copies of them: they belong to the teams.
 *   `public/share-team.js`: The share window, and the picture of a team.
 *   `public/points-table.js`, `public/season-stats.js`: The league table and the season records, worked out from the match results.
 *   `public/player-cards.js`: The Players tab and each player's profile.
 *   `public/squad-changes.js`: Who each team bought, traded and let go.
-*   `public/players/`, `public/photos.js`: Player photos, and the author and licence of each. The licences require that credit, so `public/photo-credits.html` lists them all. To add a photo, use one with a free licence, save it as `players/first-last.webp` (160 × 160) and `players/large/first-last.webp` (up to 320 × 320), and add its line to `photos.js`.
+*   `public/players/`, `public/photos.js`: Player photos, and the author and licence of each. The licences require that credit, so `public/photo-credits.html` lists them all. To add a photo, use one that its photographer or a government office has clearly released under a free licence, not a frame from a video or a picture of unclear origin, save it as `players/first-last.webp` (160 × 160) and `players/large/first-last.webp` (up to 320 × 320), and add its line to `photos.js`.
 *   `public/squad-manager.js`: Saves and loads squads in Firebase.
 *   `public/match-builder.js`: Logic for the Fantasy Match Builder feature.
 *   `public/saved-squads.js`: Handles loading/saving from Firebase Realtime DB.

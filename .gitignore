@@ -29,3 +29,7 @@ Thumbs.db
 
 # Firebase
 .firebase/
+
+# Pages saved by the old squad scripts: these are copies of other sites
+cricbuzz_*.html
+page_snippet.txt

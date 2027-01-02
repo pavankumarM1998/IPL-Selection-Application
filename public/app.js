@@ -1,18 +1,5 @@
 // PitchXI: the home screen, the match list and moving between screens
 
-// A shield with the team's short name in its colour. The real logos belong to the teams, so they are not used.
-function teamBadge({ shortName, color }) {
-    const fill = /^#[0-9a-f]{6}$/i.test(color) ? color : '#6b7592';
-    const [r, g, b] = [1, 3, 5].map(i => (parseInt(fill.slice(i, i + 2), 16) / 255) ** 2.2);
-    // White letters, or navy ones where white would be hard to read
-    const ink = 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05) >= 3 ? '#fff' : '#0d1b3e';
-    return `<span class="team-badge" aria-hidden="true"><svg viewBox="0 0 80 88">
-        <path d="M40 3l35 9v34c0 19-14 31-35 39C19 77 5 65 5 46V12z" fill="${fill}" stroke="#fff" stroke-width="4"/>
-        <path d="M40 10l28 7v29c0 15-11 25-28 32C23 71 12 61 12 46V17z" fill="none" stroke="${ink}" stroke-opacity=".4" stroke-width="2"/>
-        <text x="40" y="53" text-anchor="middle" font-size="${shortName.length > 3 ? 26 : 32}" fill="${ink}">${shortName}</text>
-    </svg></span>`;
-}
-
 class TeamSelector extends SquadBoard {
     constructor(app) {
         super();
