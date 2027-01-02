@@ -2,8 +2,10 @@
 IPL Daily Auto-Updater
 ======================
 - Updates squads, fixtures, results and playoff teams from Wikipedia
+- Updates each player's profile (age, batting, bowling and career figures) from their own page
 - Auto-updates match statuses (completed / live / upcoming)
-- Writes the current season to seasons/<year>.json and public/seasons/<year>.js
+- Writes the current season to seasons/<year>.json and public/seasons/<year>.js,
+  and the profiles to profiles.json and profiles.js beside them
 - Also pushes to Firebase Realtime Database (optional, skipped gracefully if auth fails)
 
 Schedule: Run daily via Windows Task Scheduler (setup_auto_update.ps1)
@@ -53,6 +55,8 @@ except ImportError:
 SEASON      = "2027"
 SEASON_JSON = os.path.join(BASE_DIR, "seasons", f"{SEASON}.json")
 SEASON_JS   = os.path.join(BASE_DIR, "public", "seasons", f"{SEASON}.js")
+PROFILES_JSON = os.path.join(BASE_DIR, "seasons", "profiles.json")
+PROFILES_JS   = os.path.join(BASE_DIR, "public", "seasons", "profiles.js")
 WIKI_API    = "https://en.wikipedia.org/w/api.php"
 WIKI_PAGE   = f"{SEASON} Indian Premier League"
 MIN_PLAYERS = 18  # smallest squad the IPL allows
@@ -211,6 +215,7 @@ def fetch_squads(stored_teams: list) -> list | None:
                 "name": player["name"],
                 "role": player_role(player, leads),
                 "nationality": player["nationality"],
+                **({"page": player["page"]} if player["page"] else {}),
             })
             next_number += 1
         before = {p["name"] for p in stored.get(team_id, {"players": []})["players"]}
@@ -224,18 +229,120 @@ def fetch_squads(stored_teams: list) -> list | None:
 
 
 # ---------------------------------------------------------------------------
-# Part 2: Fixtures and results
+# Part 2: Player profiles
 # ---------------------------------------------------------------------------
 
-def _match_blocks(wikitext: str):
-    """Yield each {{Single-innings cricket match ...}} template, including nested ones."""
-    for start in re.finditer(r"\{\{Single-innings cricket match", wikitext):
+FORMATS = {"ipl": "IPL", "test": "Test", "odi": "ODI", "t20i": "T20I", "t20": "T20", "twenty20": "T20",
+           "fc": "First-class", "first-class": "First-class", "la": "List A", "list a": "List A"}
+# The figures kept for each format, in this order, and what each must look like
+FIGURES = [("matches", r"[\d,]+"), ("runs", r"[\d,]+"), ("bat_avg", r"[\d.]+"), ("top_score", r"\d+\*?"),
+           ("wickets", r"[\d,]+"), ("bowl_avg", r"[\d.]+"), ("best_bowling", r"\d+/\d+")]
+
+
+def _bowling_style(text: str) -> str:
+    """One spelling for each style: 'Right arm Legbreak' is 'Right-arm leg break'. Empty if it is not a style."""
+    text = re.sub(r"\s+", " ", _plain(text)).lower()
+    text = re.sub(r"\b(right|left)[ -](?:arm|hand|handed)\b", r"\1-arm", text)
+    text = re.sub(r"\b(leg|off)[ -]?(break|spin)\b", r"\1 \2", text)
+    text = re.sub(r"\b(fast|medium)[ -](medium|fast)\b", r"\1-\2", text)
+    known = re.fullmatch(r"(?:right-arm|left-arm|slow|fast|medium|leg|off|break|spin|wrist|googly|orthodox|unorthodox|chinaman|[ ,/&()-]|and)+", text)
+    return text[:1].upper() + text[1:] if known else ""
+
+
+def parse_profile(wikitext: str) -> dict:
+    """What a cricketer's page says in its infobox. Empty if the page is about something else."""
+    box = next(_templates(wikitext, "Infobox cricketer"), "")
+    fields = {k.strip().lower().replace(" ", "_"): v
+              for k, v in re.findall(r"^\s*\|\s*([\w /]+?)\s*=[ \t]*(.*)$", box, flags=re.M)}
+    if not box:
+        return {}
+    profile = {}
+    born = re.search(r"birth_date\s*=[^=]{0,40}?(?:df=\w+\s*\|\s*)?(\d{4})\s*\|\s*(\d{1,2})\s*\|\s*(\d{1,2})\b", wikitext)
+    if born:
+        profile["born"] = "{}-{:0>2}-{:0>2}".format(*born.groups())
+    bats = re.match(r"(right|left)[ -]hand", _plain(fields.get("batting", "")), flags=re.I)
+    if bats:
+        profile["bats"] = f"{bats.group(1).capitalize()}-handed"
+    if _bowling_style(fields.get("bowling", "")):
+        profile["bowls"] = _bowling_style(fields["bowling"])
+
+    figures = {}
+    for n in range(1, 7):
+        name = FORMATS.get(_plain(fields.get(f"column{n}", "")).lower())
+        values = [_plain(fields.get(f"{field}{n}", "")) for field, _ in FIGURES]
+        if name and re.fullmatch(FIGURES[0][1], values[0]):
+            figures[name] = [v if re.fullmatch(pattern, v) else "" for v, (_, pattern) in zip(values, FIGURES)]
+    if figures:
+        profile["figures"] = figures
+        # '15 August 2026', or '15 August' with the year in a field of its own
+        date = re.match(r"(\d{1,2} [A-Z][a-z]+),?(?: (\d{4}))?$", _plain(fields.get("date", "")))
+        year = date and (date.group(2) or _plain(fields.get("year", "")))
+        profile["asOf"] = f"{date.group(1)} {year}" if year and re.fullmatch(r"\d{4}", year) else ""
+    return profile
+
+
+def load_profiles() -> dict:
+    """Profiles as last saved, by player name. Each has the title of the player's Wikipedia page."""
+    try:
+        with open(PROFILES_JSON, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception as e:
+        log.warning(f"[WARN] Could not read {os.path.basename(PROFILES_JSON)}: {e}")
+        return {}
+
+
+def fetch_profiles(teams: list, stored: dict) -> dict:
+    """
+    The stored profiles, with those of the current players brought up to date. A player is matched
+    to a page by its title, never by name alone: many names belong to several people.
+    """
+    log.info("[NET] Fetching player profiles from Wikipedia...")
+    pages = {p["name"]: stored.get(p["name"], p).get("page") for t in teams for p in t["players"]}
+    pages = {name: page for name, page in pages.items() if page}
+    try:
+        leads = wiki_pages(sorted(set(pages.values())), lead_only=True)
+    except Exception as e:
+        log.warning(f"[WARN] Could not fetch the profiles: {e}")
+        return stored
+    profiles = dict(stored)
+    for name, page in pages.items():
+        new = parse_profile(leads.get(page, ""))
+        if new:
+            profiles[name] = {**stored.get(name, {}), "page": page, **new}
+    log.info(f"[OK] {sum(name in profiles for name in pages)} profiles.")
+    return dict(sorted(profiles.items()))
+
+
+def write_profiles(profiles: dict):
+    """Write the profiles for the site, and a json copy for this script."""
+    lines = ",\n".join(f"    {json.dumps(name, ensure_ascii=False)}: {json.dumps(p, ensure_ascii=False)}"
+                       for name, p in profiles.items())
+    with open(PROFILES_JS, "w", encoding="utf-8") as f:
+        f.write("// Player profiles from Wikipedia - Auto-updated by daily_update.py\n"
+                f"// figures: {', '.join(field for field, _ in FIGURES)}\n"
+                f"window.playerProfiles = {{\n{lines}\n}};\n")
+    with open(PROFILES_JSON, "w", encoding="utf-8") as f:
+        f.write(json.dumps(profiles, indent=1, ensure_ascii=False) + "\n")
+    log.info(f"[OK] {len(profiles)} profiles written.")
+
+
+# ---------------------------------------------------------------------------
+# Part 3: Fixtures and results
+# ---------------------------------------------------------------------------
+
+def _templates(wikitext: str, name: str):
+    """Yield each {{name ...}} template, including nested ones."""
+    for start in re.finditer(r"\{\{" + name, wikitext, flags=re.I):
         depth = 0
         for brace in re.finditer(r"\{\{|\}\}", wikitext[start.start():]):
             depth += 1 if brace.group() == "{{" else -1
             if depth == 0:
                 yield wikitext[start.start():start.start() + brace.end()]
                 break
+
+
+def _match_blocks(wikitext: str):
+    return _templates(wikitext, "Single-innings cricket match")
 
 
 def _short_name(text: str) -> str:
@@ -367,7 +474,7 @@ def update_match_statuses(matches: list) -> list:
 
 
 # ---------------------------------------------------------------------------
-# Part 3: Write the season's files
+# Part 4: Write the season's files
 # ---------------------------------------------------------------------------
 
 def write_season(season: dict):
@@ -385,10 +492,10 @@ window.iplSeasons["{SEASON}"] = {json.dumps(season, indent=4, ensure_ascii=False
 
 
 # ---------------------------------------------------------------------------
-# Part 4: Optional Firebase push
+# Part 5: Optional Firebase push
 # ---------------------------------------------------------------------------
 
-def push_to_firebase(season: dict, checked: bool) -> bool:
+def push_to_firebase(season: dict, profiles: dict, checked: bool) -> bool:
     """
     checked: whether Wikipedia answered, so that the site can say when it was last checked.
     False if the database should have been updated and was not.
@@ -415,6 +522,8 @@ def push_to_firebase(season: dict, checked: bool) -> bool:
             "dates": season["dates"],
             "teams": {t["id"]: t for t in season["teams"]},
             "matches": {str(m["id"]): m for m in season["matches"]},
+            "profiles": [{"name": p["name"], **profiles[p["name"]]}
+                         for t in season["teams"] for p in t["players"] if p["name"] in profiles],
         }
         if checked:
             live["updated"] = datetime.datetime.now(IST).isoformat(timespec="seconds")
@@ -455,9 +564,14 @@ def main() -> int:
     if season != load_season():
         write_season(season)
 
+    stored_profiles = load_profiles()
+    profiles = fetch_profiles(season["teams"], stored_profiles)
+    if profiles != stored_profiles:
+        write_profiles(profiles)
+
     # --- Firebase push (optional) ---
     checked = dates is not None
-    sent = push_to_firebase(season, checked) if season["teams"] else False
+    sent = push_to_firebase(season, profiles, checked) if season["teams"] else False
 
     log.info("=" * 60)
     log.info("[DONE] Daily update complete." if checked and sent else "[DONE] Finished with problems, see above.")

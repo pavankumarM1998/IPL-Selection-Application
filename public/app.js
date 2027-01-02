@@ -11,7 +11,7 @@ class TeamSelector extends SquadBoard {
     constructor(app) {
         super();
         this.app = app;
-        this.homeView = 'teams'; // or 'changes'
+        this.homeView = 'teams'; // or 'changes' or 'players'
         this.setupActionListeners();
     }
 
@@ -31,8 +31,8 @@ class TeamSelector extends SquadBoard {
         // Squad changes are only known for some seasons
         const tabs = document.getElementById('homeTabs');
         const changes = hasSquadChanges(teams);
-        const view = changes ? this.homeView : 'teams';
-        tabs.classList.toggle('hidden', !changes);
+        const view = this.homeView === 'changes' && !changes ? 'teams' : this.homeView;
+        tabs.querySelector('[data-view="changes"]').classList.toggle('hidden', !changes);
         tabs.querySelectorAll('button').forEach(b => {
             b.classList.toggle('active', b.dataset.view === view);
             b.onclick = () => {
@@ -43,6 +43,10 @@ class TeamSelector extends SquadBoard {
         const changesEl = document.getElementById('squadChanges');
         changesEl.classList.toggle('hidden', view !== 'changes');
         changesEl.innerHTML = view === 'changes' ? squadChangesHTML(teams) : '';
+        const playersEl = document.getElementById('playerCards');
+        playersEl.classList.toggle('hidden', view !== 'players');
+        if (view === 'players') window.playerCards.render(playersEl);
+        else playersEl.innerHTML = '';
 
         const teamsGrid = document.getElementById('teamsGrid');
         teamsGrid.classList.toggle('hidden', view !== 'teams');
@@ -751,6 +755,11 @@ class App {
     get data() { return this.seasons[this.season] || { teams: [], matches: [] }; }
     get matches() { return this.data; }
 
+    // The builder on screen, if there is one
+    activeBoard() {
+        return { teamBuilderScreen: this.teamSelector, matchBuilderScreen: this.matchBuilder }[this.screen] || null;
+    }
+
     setSeason(season) {
         this.season = season;
         this.renderSeasonSelects();
@@ -789,6 +798,9 @@ class App {
         };
         window.addEventListener('popstate', ({ state }) => {
             if (!state || !open[state.screen]) return;
+            const closing = window.playerCards.isOpen;
+            window.playerCards.hide();
+            if (closing && state.screen === this.screen) return; // the screen behind the card is still there
             this.goingBack = true;
             open[state.screen]();
             this.goingBack = false;
@@ -866,6 +878,7 @@ class App {
             season.matches = Object.values(result.matches).filter(Boolean).sort((a, b) => a.id - b.id);
         }
         this.seasons[this.currentSeason] = season;
+        Object.values(result.profiles || {}).forEach(({ name, ...profile }) => { playerProfiles[name] = profile; });
         this.renderUpdated();
         console.log(`✅ Loaded ${teams.length} teams from Firebase`);
     }
@@ -900,6 +913,7 @@ class App {
             this.matchSchedule = new MatchSchedule(this);
             this.teamSelector = new TeamSelector(this);
             window.teamShare = new TeamShare(this);
+            window.playerCards = new PlayerCards(this);
             this.setupNavigation();
             this.renderSeasonSelects();
 
@@ -920,7 +934,9 @@ class App {
         this.handleBackButton();
 
         document.addEventListener('keydown', e => {
-            if (e.key === 'Escape') document.querySelectorAll('.modal').forEach(m => m.classList.add('hidden'));
+            if (e.key !== 'Escape') return;
+            if (window.playerCards.isOpen) window.playerCards.close();
+            document.querySelectorAll('.modal').forEach(m => m.classList.add('hidden'));
         });
     }
 

@@ -56,7 +56,7 @@ function seasonRecordsHTML(matches, teamFor) {
             : row(`<span class="record-number">${w.margin}</span>`, teamFor(result.winner).name,
                 `${w.type}${w.margin === 1 ? '' : 's'} v ${other}, ${name(w.match)}`);
     };
-    const award = a => row(avatar(a.name, teamFor(a.team).color), a.name, `${a.team} · ${a.count} award${a.count === 1 ? '' : 's'}`);
+    const award = a => row(avatarButton(a, teamFor(a.team).color), a.name, `${a.team} · ${a.count} award${a.count === 1 ? '' : 's'}`);
     const list = (title, items, draw) => items.length ? `<section class="record-card"><h3>${title}</h3><ol>${items.map(draw).join('')}</ol></section>` : '';
     return `
         <h2 class="records-title">Season records</h2>

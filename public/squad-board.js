@@ -22,18 +22,22 @@ const overseasIcon = player => isOverseas(player)
     ? `<svg class="overseas" viewBox="0 0 24 24" role="img" aria-label="Overseas player"><path d="${PLANE}"/></svg>`
     : '';
 
-// Photos are listed in photos.js. 'KL Rahul' is players/kl-rahul.webp.
-const photoOf = name => Object.hasOwn(playerPhotos, name)
-    ? `players/${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.webp`
+// Photos are listed in photos.js. 'KL Rahul' is players/kl-rahul.webp, and players/large/kl-rahul.webp.
+const photoOf = (name, large) => Object.hasOwn(playerPhotos, name)
+    ? `players/${large ? 'large/' : ''}${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.webp`
     : null;
 const initialsOf = name => {
     const words = name.split(/[\s.]+/).filter(Boolean);
     return (words[0][0] + (words.length > 1 ? words.at(-1)[0] : '')).toUpperCase();
 };
 // A round photo, or the player's initials where there is no photo that is free to use
-const avatar = (name, color) => `
+const avatar = (name, color, large = false) => `
     <span class="avatar" style="--team:${color}" aria-hidden="true">${initialsOf(name)}${photoOf(name)
-        ? `<img src="${photoOf(name)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
+        ? `<img src="${photoOf(name, large)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
+
+// The same, as a button that opens the player's profile (see player-cards.js)
+const avatarButton = (player, color) =>
+    `<button type="button" class="profile-btn" data-profile="${player.name}" aria-label="About ${player.name}">${avatar(player.name, color)}</button>`;
 
 // Prices are stored in lakhs: 1325 is ₹13.25 crore
 const formatPrice = lakhs => lakhs >= 100 ? `₹${Number((lakhs / 100).toFixed(2))} cr` : `₹${lakhs} lakh`;
@@ -79,6 +83,7 @@ class SquadBoard {
                         : `<h2>${teams[0].shortName} players</h2>`}
                     <input type="search" class="player-search" placeholder="Search players" aria-label="Search players">
                 </div>
+                <p class="panel-hint">Tap a photo to see the player's card.</p>
                 <div class="players-list"></div>
             </aside>
             <section class="xi-panel">
@@ -292,7 +297,7 @@ class SquadBoard {
                     <h3>${group}</h3>
                     ${players.map(p => `
                         <div class="player-item" role="button" tabindex="0" draggable="true" data-player-id="${p.id}" data-nationality="${p.nationality || 'IND'}">
-                            ${avatar(p.name, team.color)}
+                            ${avatarButton(p, team.color)}
                             <span class="player-text">
                                 <span class="player-name">${p.name}${overseasIcon(p)}</span>
                                 <span class="player-note">${playerNote(p, team)}</span>
@@ -382,7 +387,7 @@ class SquadBoard {
         return `
             <div class="player-slot filled ${active}" role="button" tabindex="0" draggable="true" data-slot-index="${index}" data-team="${team.id}" style="--team:${team.color}">
                 <span class="slot-number">${number}</span>
-                ${avatar(player.name, team.color)}
+                ${avatarButton(player, team.color)}
                 <span class="slot-text">
                     <span class="slot-player-name">${player.name}${overseasIcon(player)}</span>
                     ${player.id === this.captain ? '<b class="leader" title="Captain">C</b>' : player.id === this.viceCaptain ? '<b class="leader vice" title="Vice-captain">VC</b>' : ''}

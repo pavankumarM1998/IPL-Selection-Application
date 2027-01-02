@@ -8,6 +8,7 @@ PitchXI is a fan project. It is not connected with the IPL, the BCCI or any team
 
 *   **Squad builder:** Pick a team and tap, click or drag players into the XI, with an impact player, a captain and a vice-captain. At most 4 overseas players are allowed. An unfinished team is kept on the device until it is saved or cleared.
 *   **Player photos:** Shown where a photo is free to use, with initials for everyone else.
+*   **Player cards:** Every player has a card with their team, price, age, batting and bowling style, and career figures. Open one from the Players tab, or by tapping a photo in a squad builder.
 *   **Prices and squad changes (2027):** What each player costs, how they joined, and who each team bought, traded and let go.
 *   **Share:** Send a team as a picture, or copy it as text.
 *   **Matches:** Fixtures, results, points table and season records. Vote for the winner of a coming match.
@@ -58,8 +59,9 @@ Everything in `public/` is published to the live site. Nothing outside it is, so
 *   `public/squad-board.js`: The player list and team sheet used by both the squad builder and the fantasy builder.
 *   `public/share-team.js`: The share window, and the picture of a team.
 *   `public/points-table.js`, `public/season-stats.js`: The league table and the season records, worked out from the match results.
+*   `public/player-cards.js`: The Players tab and each player's profile.
 *   `public/squad-changes.js`: Who each team bought, traded and let go.
-*   `public/players/`, `public/photos.js`: Player photos, and the author and licence of each. The licences require that credit, so `public/photo-credits.html` lists them all. To add a photo, use one with a free licence, save it as a 160 × 160 `players/first-last.webp` and add its line to `photos.js`.
+*   `public/players/`, `public/photos.js`: Player photos, and the author and licence of each. The licences require that credit, so `public/photo-credits.html` lists them all. To add a photo, use one with a free licence, save it as `players/first-last.webp` (160 × 160) and `players/large/first-last.webp` (up to 320 × 320), and add its line to `photos.js`.
 *   `public/squad-manager.js`: Saves and loads squads in Firebase.
 *   `public/match-builder.js`: Logic for the Fantasy Match Builder feature.
 *   `public/saved-squads.js`: Handles loading/saving from Firebase Realtime DB.
@@ -73,8 +75,9 @@ Everything in `public/` is published to the live site. Nothing outside it is, so
 1.  `daily_update.py` runs on GitHub three times a day (08:40, 19:40 and 00:40 in India), from the "IPL Daily Auto-Update" workflow. No computer has to be on. It also runs after a change to the script itself. GitHub sends an email if a run fails, and pauses the schedule if the repository has no changes for 60 days; the Actions tab has a button to resume it. To run it from Windows Task Scheduler instead, use `setup_auto_update.ps1`, but not both at once.
 2.  It reads the season's page on Wikipedia for dates, fixtures, results and playoff teams, and each team's season page for its squad. A page that is missing or incomplete leaves the stored data as it was.
 3.  It marks each match as upcoming, live or completed, using Indian time.
-4.  If anything changed, it rewrites `seasons/2027.json` and `public/seasons/2027.js`.
-5.  It sends the season to the Firebase database. The site reads that each time it is opened, and shows when the data was last checked at the bottom of the page.
+4.  It reads each player's own page for the details on their card. `seasons/profiles.json` says which page belongs to which player. To add one, check that the page is about the right person, because many names are shared, then add `"Player Name": {"page": "Title of the page"}`.
+5.  If anything changed, it rewrites `2027` and `profiles` in `seasons/` and `public/seasons/`.
+6.  It sends the season to the Firebase database. The site reads that each time it is opened, and shows when the data was last checked at the bottom of the page.
 
 Prices, photos and squad changes are not on those pages, so the update keeps what is stored. Edit `seasons/2027.json` to change them.
 
