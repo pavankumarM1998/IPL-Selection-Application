@@ -17,17 +17,52 @@ const ROLES = {
 
 const MAX_OVERSEAS = 4;
 const isOverseas = player => (player.nationality || 'IND') !== 'IND';
+const PLANE = 'M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z';
 const overseasIcon = player => isOverseas(player)
-    ? '<svg class="overseas" viewBox="0 0 24 24" role="img" aria-label="Overseas player"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>'
+    ? `<svg class="overseas" viewBox="0 0 24 24" role="img" aria-label="Overseas player"><path d="${PLANE}"/></svg>`
     : '';
+
+// Photos are listed in photos.js. 'KL Rahul' is players/kl-rahul.webp.
+const photoOf = name => Object.hasOwn(playerPhotos, name)
+    ? `players/${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.webp`
+    : null;
+const initialsOf = name => {
+    const words = name.split(/[\s.]+/).filter(Boolean);
+    return (words[0][0] + (words.length > 1 ? words.at(-1)[0] : '')).toUpperCase();
+};
+// A round photo, or the player's initials where there is no photo that is free to use
+const avatar = (name, color) => `
+    <span class="avatar" style="--team:${color}" aria-hidden="true">${initialsOf(name)}${photoOf(name)
+        ? `<img src="${photoOf(name)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
+
+// Prices are stored in lakhs: 1325 is ₹13.25 crore
+const formatPrice = lakhs => lakhs >= 100 ? `₹${Number((lakhs / 100).toFixed(2))} cr` : `₹${lakhs} lakh`;
+
+// How a player came to the team, for seasons that have it: '₹13.25 cr · Traded from DC'
+function playerNote(player, team) {
+    if (!player.joined) return '';
+    const { joined, from } = player;
+    const how = joined === 'retained' ? 'Retained'
+        : joined === 'traded' ? `Traded from ${from}`
+        : from === team.shortName ? 'Bought back'
+        : from ? `New, from ${from}` : 'New';
+    return `${formatPrice(player.price)} · ${how}`;
+}
 
 class SquadBoard {
     // teams: one team, or the two sides of a fixture. hasImpact adds a place for an impact player.
-    setUpBoard(root, teams, players, hasImpact) {
+    // captain and viceCaptain are player ids.
+    setUpBoard(root, teams, { players, captain = null, viceCaptain = null }, hasImpact) {
         this.root = root;
         this.teams = teams;
         this.listedTeam = teams[0];
-        this.selectedPlayers = players;
+        // A saved team has its own copy of each player. Use today's details where it is still the same person.
+        this.selectedPlayers = players.map(p => {
+            const current = p && this.findPlayer(p.id);
+            return current && current.name === p.name ? current : p;
+        });
+        this.captain = captain;
+        this.viceCaptain = viceCaptain;
         this.hasImpact = hasImpact;
         this.activeSlot = null; // the place tapped on the team sheet, waiting for a player or a swap
 
@@ -48,6 +83,10 @@ class SquadBoard {
             </aside>
             <section class="xi-panel">
                 <div class="xi-stats"></div>
+                <div class="xi-leaders">
+                    <label class="select-field">Captain <select data-leader="captain"></select></label>
+                    <label class="select-field">Vice-captain <select data-leader="viceCaptain"></select></label>
+                </div>
                 <div class="xi-board"></div>
             </section>
         `;
@@ -63,6 +102,9 @@ class SquadBoard {
             };
         });
         this.searchEl.oninput = () => this.searchPlayers();
+        root.querySelectorAll('.xi-leaders select').forEach(select => {
+            select.onchange = () => this.setLeader(select.dataset.leader, select.value || null);
+        });
         this.connectTaps();
         this.connectDragging();
 
@@ -221,6 +263,23 @@ class SquadBoard {
         return this.selectedPlayers.slice(0, 11).filter(Boolean);
     }
 
+    // which: 'captain' or 'viceCaptain'. One player cannot be both.
+    setLeader(which, id) {
+        const other = which === 'captain' ? 'viceCaptain' : 'captain';
+        if (id && this[other] === id) this[other] = null;
+        this[which] = id;
+        this.refresh();
+    }
+
+    // Open the share window. Each builder says what its team is called.
+    share() {
+        if (this.playingXI.length === 0) {
+            this.app.showToast('Choose at least one player first', 'error');
+            return;
+        }
+        window.teamShare.open(this, this.shareTitle());
+    }
+
     // ---- Drawing ----
 
     renderPlayers() {
@@ -233,7 +292,11 @@ class SquadBoard {
                     <h3>${group}</h3>
                     ${players.map(p => `
                         <div class="player-item" role="button" tabindex="0" draggable="true" data-player-id="${p.id}" data-nationality="${p.nationality || 'IND'}">
-                            <span class="player-name">${p.name}${overseasIcon(p)}</span>
+                            ${avatar(p.name, team.color)}
+                            <span class="player-text">
+                                <span class="player-name">${p.name}${overseasIcon(p)}</span>
+                                <span class="player-note">${playerNote(p, team)}</span>
+                            </span>
                         </div>`).join('')}
                 </div>`;
         }).join('');
@@ -247,7 +310,7 @@ class SquadBoard {
         this.listEl.querySelectorAll('.role-group').forEach(group => {
             let shown = 0;
             group.querySelectorAll('.player-item').forEach(item => {
-                const matches = item.textContent.toLowerCase().includes(query);
+                const matches = item.querySelector('.player-name').textContent.toLowerCase().includes(query);
                 item.classList.toggle('hidden', !matches);
                 if (matches) shown++;
             });
@@ -266,6 +329,17 @@ class SquadBoard {
 
     // Redraw everything that depends on who is in the team
     refresh() {
+        const xi = this.playingXI;
+        // Someone who leaves the XI can no longer lead it
+        if (!xi.some(p => p.id === this.captain)) this.captain = null;
+        if (!xi.some(p => p.id === this.viceCaptain)) this.viceCaptain = null;
+        this.root.querySelectorAll('.xi-leaders select').forEach(select => {
+            const chosen = this[select.dataset.leader];
+            select.replaceChildren(new Option(xi.length ? 'Choose' : 'Add players first', ''),
+                ...xi.map(p => new Option(p.name, p.id, false, p.id === chosen)));
+            select.disabled = xi.length === 0;
+        });
+
         const sections = this.hasImpact ? [...XI_SECTIONS, { title: 'Impact player', start: 11, count: 1 }] : XI_SECTIONS;
         this.boardEl.innerHTML = sections.map(({ title, start, count }) => `
             <div class="xi-section">
@@ -276,13 +350,14 @@ class SquadBoard {
             </div>`).join('');
 
         const all = this.selectedPlayers.filter(Boolean);
-        const xi = this.playingXI;
+        const value = xi.reduce((sum, p) => sum + (p.price || 0), 0);
         const overseas = all.filter(isOverseas).length;
         this.root.querySelector('.xi-stats').innerHTML = `
             <span class="stat stat-total"><b>${xi.length}/11</b> players</span>
             <span class="stat"><b>${overseas}/${MAX_OVERSEAS}</b> overseas</span>
             ${Object.entries(ROLES).map(([role, { tag, group }]) =>
                 `<span class="stat stat-role" title="${group}"><b>${xi.filter(p => p.role === role).length}</b> ${tag}</span>`).join('')}
+            ${value ? `<span class="stat" title="What the teams pay these players this season"><b>${formatPrice(value)}</b> XI value</span>` : ''}
         `;
         this.root.querySelector('.pane-count').textContent = `${xi.length}/11`;
 
@@ -307,8 +382,12 @@ class SquadBoard {
         return `
             <div class="player-slot filled ${active}" role="button" tabindex="0" draggable="true" data-slot-index="${index}" data-team="${team.id}" style="--team:${team.color}">
                 <span class="slot-number">${number}</span>
-                <span class="slot-player-name">${player.name}${overseasIcon(player)}</span>
-                <span class="slot-player-role">${this.teams.length > 1 ? `${team.shortName} · ` : ''}${ROLES[player.role].name}</span>
+                ${avatar(player.name, team.color)}
+                <span class="slot-text">
+                    <span class="slot-player-name">${player.name}${overseasIcon(player)}</span>
+                    ${player.id === this.captain ? '<b class="leader" title="Captain">C</b>' : player.id === this.viceCaptain ? '<b class="leader vice" title="Vice-captain">VC</b>' : ''}
+                    <span class="slot-player-role">${this.teams.length > 1 ? `${team.shortName} · ` : ''}${ROLES[player.role].name}</span>
+                </span>
                 <button type="button" class="remove-btn" aria-label="Remove ${player.name}">✕</button>
             </div>`;
     }
@@ -334,7 +413,9 @@ class SquadBoard {
         if (xi.length >= 8 && count('bowler') < 3) {
             warnings.push(count('bowler') === 0 ? 'There are no specialist bowlers.' : `There ${count('bowler') === 1 ? 'is only 1 specialist bowler' : 'are only 2 specialist bowlers'}.`);
         }
-        const progress = left > 0 ? `${left} more to choose.` : 'Your Playing XI is complete.';
+        const progress = left > 0 ? `${left} more to choose.`
+            : this.captain && this.viceCaptain ? 'Your Playing XI is complete.'
+            : `Your Playing XI is complete. Now choose a ${[!this.captain && 'captain', !this.viceCaptain && 'vice-captain'].filter(Boolean).join(' and ')}.`;
         return { type: warnings.length ? 'warning' : left === 0 ? 'done' : '', text: [progress, ...warnings].join(' ') };
     }
 }

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0d1b3e">
+    <title>Credits - PitchXI</title>
+    <link rel="canonical" href="https://pitchxi.web.app/photo-credits.html">
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=44">
+    <style>
+        main { max-width: 860px; margin: 0 auto; padding: 32px 20px; }
+        main h1 { font-size: 40px; }
+        main h2 { margin: 28px 0 8px; font-size: 26px; }
+        main p { max-width: 68ch; margin-top: 10px; }
+        main a { color: var(--blue); }
+        #credits { margin-top: 18px; list-style: none; }
+        #credits li { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); }
+        #credits div { min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
+        #credits b { display: block; font-size: 15px; }
+    </style>
+</head>
+
+<body>
+    <main>
+        <p><a href="/">Back to PitchXI</a></p>
+        <h1>Credits</h1>
+
+        <h2>Squads, fixtures and results</h2>
+        <p>These come from <a href="https://en.wikipedia.org/wiki/2027_Indian_Premier_League">Wikipedia</a>, whose text is shared under
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Player prices come from the official IPL retention and auction lists and from Wikipedia.</p>
+
+        <h2>Team logos</h2>
+        <p>The logos belong to the teams and are shown only to identify them.</p>
+
+        <h2>Player photos</h2>
+        <p>Every photo is from Wikimedia Commons and is free to reuse. Each one was cropped to the face and made smaller.
+            A cropped photo has the same licence as its original, listed here. A photo does not mean that the player or the photographer supports this site.</p>
+        <ul id="credits"></ul>
+    </main>
+
+    <script src="photos.js?v=1"></script>
+    <script>
+        const link = (text, url) => {
+            if (!url) return text;
+            const a = document.createElement('a');
+            a.textContent = text;
+            a.href = url;
+            return a;
+        };
+        document.getElementById('credits').append(...Object.entries(playerPhotos).map(([name, [file, author, licence, licenceUrl]]) => {
+            const row = document.createElement('li');
+            row.innerHTML = '<span class="avatar" style="--team:#6b7592"><img alt="" loading="lazy"></span><div><b></b></div>';
+            row.querySelector('img').src = `players/${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.webp`;
+            row.querySelector('b').textContent = name;
+            row.querySelector('div').append(
+                link(file, `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file.replace(/ /g, '_'))}`),
+                ` by ${author}, `, link(licence, licenceUrl));
+            return row;
+        }));
+    </script>
+</body>
+
+</html>

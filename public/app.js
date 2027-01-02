@@ -1,4 +1,4 @@
-// IPL Team Selection Tool - Refactored Application Logic
+// PitchXI: the home screen, the match list and moving between screens
 
 // Team logo, or the team's short name if the picture cannot be loaded
 function teamLogo(team) {
@@ -11,6 +11,7 @@ class TeamSelector extends SquadBoard {
     constructor(app) {
         super();
         this.app = app;
+        this.homeView = 'teams'; // or 'changes'
         this.setupActionListeners();
     }
 
@@ -25,13 +26,60 @@ class TeamSelector extends SquadBoard {
         const { teams, dates } = this.app.data;
         document.getElementById('homeTitle').textContent = `IPL ${this.app.season}`;
         document.getElementById('homeDates').textContent = dates || '';
+        document.getElementById('homeNews').textContent = this.seasonNews();
+
+        // Squad changes are only known for some seasons
+        const tabs = document.getElementById('homeTabs');
+        const changes = hasSquadChanges(teams);
+        const view = changes ? this.homeView : 'teams';
+        tabs.classList.toggle('hidden', !changes);
+        tabs.querySelectorAll('button').forEach(b => {
+            b.classList.toggle('active', b.dataset.view === view);
+            b.onclick = () => {
+                this.homeView = b.dataset.view;
+                this.renderTeamsGrid();
+            };
+        });
+        const changesEl = document.getElementById('squadChanges');
+        changesEl.classList.toggle('hidden', view !== 'changes');
+        changesEl.innerHTML = view === 'changes' ? squadChangesHTML(teams) : '';
 
         const teamsGrid = document.getElementById('teamsGrid');
+        teamsGrid.classList.toggle('hidden', view !== 'teams');
         if (teams.length === 0) {
             teamsGrid.innerHTML = '<p class="empty-message">The teams could not be loaded. Please refresh the page.</p>';
             return;
         }
         teamsGrid.replaceChildren(...teams.map(team => this.createHomeTeamCard(team)));
+    }
+
+    // One line on where the season stands: the champions, the next match, or how long is left
+    seasonNews() {
+        const { matches, dates } = this.app.data;
+        const nameOf = id => this.app.matchSchedule.teamFor(id).name;
+
+        const final = matches.find(m => m.category === 'final' && m.result && m.result.winner);
+        if (final) {
+            const { winner, summary } = final.result;
+            const loser = winner === final.team1 ? final.team2 : final.team1;
+            const margin = /won (by .+)$/.exec(summary);
+            return `Champions: ${nameOf(winner)}, who beat ${nameOf(loser)}${margin ? ` ${margin[1]}` : ''} in the final`;
+        }
+
+        const now = Date.now();
+        const next = matches.filter(m => !m.result && m.team1 !== 'TBA' && m.team2 !== 'TBA' && matchStart(m) + MATCH_LENGTH > now)
+            .sort((a, b) => matchStart(a) - matchStart(b))[0];
+        if (next) {
+            const sides = `${next.team1} v ${next.team2}`;
+            if (matchStart(next) <= now) return `On now: ${sides}`;
+            const date = new Date(`${next.date}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+            return `Next match: ${sides}, ${date}, ${next.time} IST`;
+        }
+
+        // '27 March – 30 May 2027'
+        const start = /^(\d+ \w+).*?(\d{4})$/.exec(dates || '');
+        const days = start ? Math.ceil((Date.parse(`${start[1]} ${start[2]} 00:00 GMT+0530`) - now) / 864e5) : 0;
+        return days > 0 ? `Starts in ${days} day${days === 1 ? '' : 's'}` : '';
     }
 
     // Create team card for home screen
@@ -42,7 +90,7 @@ class TeamSelector extends SquadBoard {
         card.dataset.teamId = team.id;
         card.style.setProperty('--team', team.color);
 
-        const started = this.loadDraft(team).slice(0, 11).filter(Boolean).length;
+        const started = this.loadDraft(team).players.slice(0, 11).filter(Boolean).length;
         card.innerHTML = `
             ${teamLogo(team)}
             <span class="team-name">${team.name}</span>
@@ -53,11 +101,12 @@ class TeamSelector extends SquadBoard {
         return card;
     }
 
-    // Open the builder for a team, with the given players or the ones chosen earlier on this device
-    selectTeam(team, players = this.loadDraft(team)) {
+    // Open the builder for a team, with the given { players, captain, viceCaptain }
+    // or the ones chosen earlier on this device
+    selectTeam(team, chosen = this.loadDraft(team)) {
         this.selectedTeam = team;
         this.season = this.app.season;
-        this.setUpBoard(document.querySelector('#teamBuilderScreen .builder'), [team], players, true);
+        this.setUpBoard(document.querySelector('#teamBuilderScreen .builder'), [team], chosen, true);
         if (this.playingXI.length > 0) this.showPane('xi');
         this.show();
     }
@@ -72,33 +121,41 @@ class TeamSelector extends SquadBoard {
     }
 
     // ---- The team being built is kept on this device until it is saved or cleared ----
+    // It is a list of ids: the 11 players, the impact player, the captain and the vice-captain
 
-    draftKey(team) {
-        return `draft-${this.app.season}-${team.id}`;
+    draftKey(team, season) {
+        return `draft-${season}-${team.id}`;
     }
 
     loadDraft(team) {
         let ids = [];
         try {
-            ids = JSON.parse(localStorage.getItem(this.draftKey(team))) || [];
+            ids = JSON.parse(localStorage.getItem(this.draftKey(team, this.app.season))) || [];
         } catch (e) { /* storage is blocked: start with an empty team */ }
-        return Array.from({ length: 12 }, (_, i) => team.players.find(p => p.id === ids[i]) || null);
+        return {
+            players: Array.from({ length: 12 }, (_, i) => team.players.find(p => p.id === ids[i]) || null),
+            captain: ids[12] || null,
+            viceCaptain: ids[13] || null
+        };
     }
 
     saveDraft(players = this.selectedPlayers) {
-        const key = this.draftKey(this.selectedTeam);
+        const key = this.draftKey(this.selectedTeam, this.season);
         try {
-            if (players.some(Boolean)) localStorage.setItem(key, JSON.stringify(players.map(p => p && p.id)));
-            else localStorage.removeItem(key);
+            if (players.some(Boolean)) {
+                localStorage.setItem(key, JSON.stringify([...players.map(p => p && p.id), this.captain, this.viceCaptain]));
+            } else {
+                localStorage.removeItem(key);
+            }
         } catch (e) { /* storage is blocked: the team lasts until the page is closed */ }
     }
 
-    // ---- Back, Save, Export, Clear ----
+    // ---- Back, Save, Share, Clear ----
 
     setupActionListeners() {
         document.getElementById('backBtn').onclick = () => this.showHomeScreen();
         document.getElementById('saveBtn').onclick = () => this.save();
-        document.getElementById('exportBtn').onclick = () => this.exportSquad();
+        document.getElementById('shareBtn').onclick = () => this.share();
         document.getElementById('clearAllBtn').onclick = () => this.clearAll();
     }
 
@@ -125,7 +182,9 @@ class TeamSelector extends SquadBoard {
                 teamColor: this.selectedTeam.color,
                 teamLogo: this.selectedTeam.logo,
                 players,
-                impactPlayer: this.selectedPlayers[11]
+                impactPlayer: this.selectedPlayers[11],
+                captain: this.captain,
+                viceCaptain: this.viceCaptain
             });
             this.saveDraft([]);
             this.app.showToast(`Squad "${name}" saved`, 'success');
@@ -136,37 +195,12 @@ class TeamSelector extends SquadBoard {
         }
     }
 
-    // The team as text: to the share sheet on phones, otherwise as a file
-    async exportSquad() {
-        if (this.playingXI.length === 0) {
-            this.app.showToast('Choose at least one player first', 'error');
-            return;
-        }
-        const line = player => `${player.name} - ${ROLES[player.role].name}`;
-        const impact = this.selectedPlayers[11];
-        const text = [
-            `🏏 ${this.selectedTeam.name} - IPL ${this.season} Playing XI`,
-            '',
-            ...this.playingXI.map((player, i) => `${i + 1}. ${line(player)}`),
-            ...(impact ? ['', `Impact player: ${line(impact)}`] : []),
-            '',
-            `Build your own: ${location.origin}`
-        ].join('\n');
-
-        if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-            try {
-                await navigator.share({ text });
-                return;
-            } catch (error) {
-                if (error.name === 'AbortError') return; // closed without sharing
-            }
-        }
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
-        a.download = `${this.selectedTeam.shortName}_XI.txt`;
-        a.click();
-        URL.revokeObjectURL(a.href);
-        this.app.showToast('Team downloaded as a text file', 'success');
+    shareTitle() {
+        return {
+            title: this.selectedTeam.name,
+            subtitle: `IPL ${this.season} Playing XI`,
+            file: `${this.selectedTeam.shortName}_XI`
+        };
     }
 
     clearAll() {
@@ -198,6 +232,9 @@ function renderSafeHtml(target, html) {
     target.textContent = '';
     copyChildren(new DOMParser().parseFromString(html, 'text/html').body, target);
 }
+
+const MATCH_LENGTH = 4 * 36e5; // a match is taken to be over four hours after it starts
+const matchStart = match => Date.parse(`${match.date}T${match.time}:00+05:30`);
 
 // Match Schedule Manager
 class MatchSchedule {
@@ -253,14 +290,9 @@ class MatchSchedule {
         }
 
         // Runtime fix: re-classify matches that have finished since the data was saved
-        const now = new Date();
         matches.forEach(match => {
-            if (match.status !== 'completed' && match.team1 !== 'TBA') {
-                const matchDateTime = new Date(`${match.date}T${match.time}:00+05:30`);
-                matchDateTime.setHours(matchDateTime.getHours() + 4); // allow 4hrs for match to finish
-                if (matchDateTime < now) {
-                    match.status = 'completed';
-                }
+            if (match.status !== 'completed' && match.team1 !== 'TBA' && matchStart(match) + MATCH_LENGTH < Date.now()) {
+                match.status = 'completed';
             }
         });
 
@@ -333,6 +365,7 @@ class MatchSchedule {
                 </table>
                 <p class="table-note">The top four go to the playoffs. Worked out from the results on this site, so net run rate can differ slightly from the official table after rain-affected matches.</p>
             </div>
+            ${seasonRecordsHTML(this.app.matches.matches, id => this.teamFor(id))}
         `;
         matchesList.querySelectorAll('button[data-team]').forEach(b => {
             b.onclick = () => this.setFilter('all', b.dataset.team);
@@ -508,7 +541,7 @@ class MatchSchedule {
             const saved = (await window.squadManager.loadFantasyTeams()).find(t => MatchTeamBuilder.isForMatch(t, match));
             // Use the match's own squads, even if the season was switched while loading
             if (this.app.season !== season) this.app.setSeason(season);
-            new MatchTeamBuilder(this.app, match, saved ? saved.squad : []).show();
+            new MatchTeamBuilder(this.app, match, saved).show();
         } catch (error) {
             // Opening an empty builder here could lead to a saved team being overwritten
             console.error('Error loading fantasy team:', error);
@@ -828,18 +861,28 @@ class App {
         }));
         const season = { ...this.seasons[this.currentSeason], teams };
         if (result.dates) season.dates = result.dates;
+        if (result.updated) season.updated = result.updated;
         if (result.matches) {
             season.matches = Object.values(result.matches).filter(Boolean).sort((a, b) => a.id - b.id);
         }
         this.seasons[this.currentSeason] = season;
+        this.renderUpdated();
         console.log(`✅ Loaded ${teams.length} teams from Firebase`);
+    }
+
+    // When the daily update last checked for new squads and results
+    renderUpdated() {
+        const { updated } = this.seasons[this.currentSeason];
+        const time = updated && new Date(updated).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
+        document.getElementById('lastUpdated').textContent = time ? `IPL ${this.currentSeason} squads and results last checked ${time}.` : '';
     }
 
     // Everything the lists show, to tell whether new data needs a redraw
     dataFingerprint() {
         return JSON.stringify([
             this.data.dates,
-            this.data.teams.map(t => [t.id, t.name, t.players.map(p => [p.id, p.name, p.role, p.nationality])]),
+            this.data.teams.map(t => [t.id, t.name, (t.left || []).map(p => [p.name, p.to, p.retired]),
+                t.players.map(p => [p.id, p.name, p.role, p.nationality, p.price, p.joined, p.from])]),
             this.matches.matches.map(m => [m.id, m.date, m.time, m.venue, m.team1, m.team2, m.status,
                 m.result && [m.result.team1Score, m.result.team2Score, m.result.summary, m.result.potm]])
         ]);
@@ -854,8 +897,9 @@ class App {
 
     initializeApp() {
         try {
-            this.teamSelector = new TeamSelector(this);
             this.matchSchedule = new MatchSchedule(this);
+            this.teamSelector = new TeamSelector(this);
+            window.teamShare = new TeamShare(this);
             this.setupNavigation();
             this.renderSeasonSelects();
 

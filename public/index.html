@@ -5,17 +5,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#0d1b3e">
-    <title>IPL 2027 Cricket Squad Builder - Build Your Playing XI</title>
-    <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="cricket_logo.svg">
+    <title>PitchXI: build your IPL 2027 playing XI</title>
     <meta name="description"
-        content="Create and manage your Cricket Playing XI with our intuitive team selection tool. Organize players by teams and build your perfect lineup.">
+        content="Pick your IPL 2027 playing XI, name a captain, build fantasy teams for each match and share them as a picture.">
+    <link rel="canonical" href="https://pitchxi.web.app/">
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="apple-touch-icon" href="icons/icon-180.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <!-- How a link to the site looks when it is shared -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="PitchXI">
+    <meta property="og:title" content="PitchXI: build your IPL 2027 playing XI">
+    <meta property="og:description" content="Pick your playing XI, name a captain and share the team as a picture.">
+    <meta property="og:url" content="https://pitchxi.web.app/">
+    <meta property="og:image" content="https://pitchxi.web.app/icons/share-preview.png">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
         href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=43">
+    <link rel="stylesheet" href="styles.css?v=44">
 
 </head>
 
@@ -25,8 +35,9 @@
         <!-- Header -->
         <header class="app-header">
             <div class="header-content">
+                <img class="logo-mark" src="logo.svg" width="44" height="44" alt="">
                 <div class="logo-text">
-                    <h1>Cricket Squad Builder</h1>
+                    <h1>Pitch<span>XI</span></h1>
                     <p id="headerSubtitle">Build your dream team</p>
                 </div>
                 <div class="header-actions">
@@ -63,7 +74,7 @@
                         </button>
                     </div>
 
-                    <!-- Builder Actions (Back, Save, Export) - Hidden by default -->
+                    <!-- Builder Actions (Back, Save, Share, Clear) - Hidden by default -->
                     <div id="builderActions" class="nav-group hidden">
                         <button class="btn-secondary" id="backBtn">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -82,14 +93,14 @@
                             </svg>
                             Save
                         </button>
-                        <button class="btn-secondary" id="exportBtn">
+                        <button class="btn-secondary" id="shareBtn">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2">
-                                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
-                                <polyline points="7 10 12 15 17 10" />
-                                <line x1="12" y1="15" x2="12" y2="3" />
+                                <path d="M4 12v7a2 2 0 002 2h12a2 2 0 002-2v-7" />
+                                <polyline points="16 6 12 2 8 6" />
+                                <line x1="12" y1="2" x2="12" y2="15" />
                             </svg>
-                            Export
+                            Share
                         </button>
                         <button class="btn-secondary" id="clearAllBtn">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -129,13 +140,19 @@
                 <div>
                     <h2 id="homeTitle">IPL</h2>
                     <p id="homeDates"></p>
+                    <p id="homeNews"></p>
                 </div>
                 <p class="home-lead">Choose a team to build your Playing XI.</p>
                 <label class="select-field">Season <select class="season-select"></select></label>
             </div>
+            <div class="segmented hidden" id="homeTabs">
+                <button type="button" data-view="teams">Teams</button>
+                <button type="button" data-view="changes">Squad changes</button>
+            </div>
             <div class="teams-grid" id="teamsGrid">
                 <!-- Teams will be populated by JavaScript -->
             </div>
+            <div class="changes-grid hidden" id="squadChanges"></div>
         </div>
 
         <!-- Team Builder Screen (filled in by squad-board.js) -->
@@ -148,6 +165,7 @@
             <div class="match-builder-header">
                 <button type="button" class="btn-secondary" id="backFromMatchBuilder">Back to matches</button>
                 <div id="matchHeaderInfo"></div>
+                <button type="button" class="btn-secondary" id="shareFantasyBtn">Share</button>
                 <button type="button" class="btn-primary" id="saveFantasyBtn">Save team</button>
             </div>
             <div class="builder"></div>
@@ -215,12 +233,12 @@
         <!-- Matches Screen -->
         <div id="matchesScreen" class="hidden">
             <div class="matches-toolbar">
-                <div class="match-filters">
+                <div class="segmented match-filters">
                     <button type="button" class="filter-tab active" data-filter="all">All</button>
                     <button type="button" class="filter-tab" data-filter="upcoming">Upcoming</button>
                     <button type="button" class="filter-tab" data-filter="league">League</button>
                     <button type="button" class="filter-tab" data-filter="playoff">Playoffs</button>
-                    <button type="button" class="filter-tab" data-filter="table"><span class="wide-only">Points </span>table</button>
+                    <button type="button" class="filter-tab" data-filter="table">Table<span class="wide-only"> and records</span></button>
                 </div>
                 <label class="select-field">Season <select class="season-select"></select></label>
                 <label class="select-field">Team <select id="teamFilter"></select></label>
@@ -231,8 +249,24 @@
         </div>
 
         <footer class="app-footer">
-            <p>&copy; 2026–2027 Cricket Squad Builder. All Rights Reserved.</p>
+            <p id="lastUpdated"></p>
+            <p>PitchXI is a fan project. It is not connected with the IPL, the BCCI or any team.</p>
+            <p><a href="photo-credits.html">Photo and data credits</a></p>
         </footer>
+
+        <!-- Share Modal (see share-team.js) -->
+        <div id="shareModal" class="modal hidden">
+            <div class="modal-content share-modal-content">
+                <button id="closeShareModalBtn" class="modal-close-btn" aria-label="Close">&#x2715;</button>
+                <h2>Share your team</h2>
+                <div id="sharePreview"></div>
+                <div class="share-actions">
+                    <button type="button" class="btn-primary" id="sharePictureBtn">Share picture</button>
+                    <button type="button" class="btn-primary" id="downloadPictureBtn">Download picture</button>
+                    <button type="button" class="btn-secondary" id="copyTeamBtn">Copy as text</button>
+                </div>
+            </div>
+        </div>
 
         <!-- AI Analysis Modal -->
         <div id="aiAnalysisModal" class="modal hidden">
@@ -261,13 +295,17 @@
     <!-- Scripts -->
     <script src="data.js?v=22"></script>
     <script src="matches.js?v=21"></script>
-    <script src="seasons/2027.js?v=1"></script>
+    <script src="seasons/2027.js?v=2"></script>
+    <script src="photos.js?v=1"></script>
     <script src="auth.js?v=41"></script>
-    <script src="squad-manager.js?v=43"></script>
-    <script src="saved-squads.js?v=44"></script>
-    <script src="squad-board.js?v=1"></script>
+    <script src="squad-manager.js?v=44"></script>
+    <script src="saved-squads.js?v=45"></script>
+    <script src="squad-board.js?v=2"></script>
+    <script src="share-team.js?v=1"></script>
     <script src="points-table.js?v=1"></script>
-    <script src="match-builder.js?v=43"></script>
-    <script src="app.js?v=46"></script>
+    <script src="season-stats.js?v=1"></script>
+    <script src="squad-changes.js?v=1"></script>
+    <script src="match-builder.js?v=44"></script>
+    <script src="app.js?v=47"></script>
 </body>
 </html>

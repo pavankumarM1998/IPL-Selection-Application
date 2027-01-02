@@ -6,7 +6,8 @@ class MatchTeamBuilder extends SquadBoard {
         return savedTeam.matchId === match.id && savedTeam.matchName.split(' vs ').sort().join(' vs ') === teams;
     }
 
-    constructor(app, match, savedPlayers = []) {
+    // saved: the user's saved team for this match, if there is one
+    constructor(app, match, saved) {
         super();
         this.app = app;
         this.season = app.season;
@@ -15,8 +16,8 @@ class MatchTeamBuilder extends SquadBoard {
         app.matchBuilder = this;
 
         const teams = [match.team1, match.team2].map(id => app.data.teams.find(t => t.id === id.toLowerCase()));
-        const players = Array.from({ length: 11 }, (_, i) => savedPlayers[i] || null);
-        this.setUpBoard(document.querySelector('#matchBuilderScreen .builder'), teams, players, false);
+        const players = Array.from({ length: 11 }, (_, i) => saved?.squad?.[i] || null);
+        this.setUpBoard(document.querySelector('#matchBuilderScreen .builder'), teams, { ...saved, players }, false);
         if (this.playingXI.length > 0) this.showPane('xi');
     }
 
@@ -30,8 +31,17 @@ class MatchTeamBuilder extends SquadBoard {
             <p>${match.description || `Match ${match.matchNumber}`} · ${date}, ${match.time} IST · ${match.venue}</p>
         `;
         document.getElementById('backFromMatchBuilder').onclick = () => this.app.matchSchedule.showMatchesScreen();
+        document.getElementById('shareFantasyBtn').onclick = () => this.share();
         document.getElementById('saveFantasyBtn').onclick = () => this.save();
         this.app.showScreen('matchBuilderScreen', `Fantasy XI: ${this.matchName}`);
+    }
+
+    shareTitle() {
+        return {
+            title: this.matchName,
+            subtitle: `Fantasy XI · IPL ${this.season}, ${this.match.description || `Match ${this.match.matchNumber}`}`,
+            file: `${this.match.team1}_${this.match.team2}_XI`
+        };
     }
 
     async save() {
@@ -56,6 +66,8 @@ class MatchTeamBuilder extends SquadBoard {
                 matchId: this.match.id,
                 matchName: this.matchName,
                 squad: this.playingXI.map(({ id, name, role, nationality = 'IND' }) => ({ id, name, role, nationality })),
+                captain: this.captain,
+                viceCaptain: this.viceCaptain,
                 updatedAt: firebase.database.ServerValue.TIMESTAMP
             });
             this.app.showToast('Fantasy team saved', 'success');

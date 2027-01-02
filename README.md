@@ -1,26 +1,19 @@
-# 🏏 IPL Squad Builder & Selector
+# PitchXI
 
-A modern, interactive web application for building and managing IPL (Indian Premier League) cricket squads. Select your favorite team, build your dream Playing XI, managing detailed player stats, and simulate fantasy matchups.
+Build and share your IPL playing XI: **[pitchxi.web.app](https://pitchxi.web.app)**. The first address, [cricket-ipl-selector.web.app](https://cricket-ipl-selector.web.app), shows the same site.
 
-![App Screenshot](https://cricket-ipl-selector.web.app/cricket_logo.svg) 
-*(Live Demo: [https://cricket-ipl-selector.web.app](https://cricket-ipl-selector.web.app))*
+PitchXI is a fan project. It is not connected with the IPL, the BCCI or any team.
 
 ## ✨ Features
 
-*   **Team Selection:** Browse and select from all major IPL franchises (CSK, MI, RCB, etc.).
-*   **Interactive Squad Builder:**
-    *   Tap or click a player to add them, tap two places to swap them, or drag with a mouse.
-    *   An unfinished team is kept on the device until it is saved or cleared.
-    *   **Rule Validation:** Enforces 11-player limit and maximum 4 overseas players rule.
-    *   **Impact Player:** Dedicated slot for the Impact Player rule.
-*   **Match Schedule:** View the IPL fixture list with filtering (League, Playoffs, Upcoming).
+*   **Squad builder:** Pick a team and tap, click or drag players into the XI, with an impact player, a captain and a vice-captain. At most 4 overseas players are allowed. An unfinished team is kept on the device until it is saved or cleared.
+*   **Player photos:** Shown where a photo is free to use, with initials for everyone else.
+*   **Prices and squad changes (2027):** What each player costs, how they joined, and who each team bought, traded and let go.
+*   **Share:** Send a team as a picture, or copy it as text.
+*   **Matches:** Fixtures, results, points table and season records. Vote for the winner of a coming match.
+*   **Fantasy XI:** Choose 11 players from both sides of a match.
 *   **Seasons:** Switch between IPL 2027 and IPL 2026. Saved squads open with the season they were built for.
-*   **Fantasy Match Builder:** Create fantasy lineups for specific head-to-head matches.
-*   **User Accounts:**
-    *   **Google Sign-In:** Secure authentication powered by Firebase.
-    *   **Cloud Save:** Save your created squads and fantasy teams to the cloud.
-    *   **My Squads:** View, load, and delete your saved lineups anytime.
-*   **Modern UI:** Glassmorphism design, smooth animations, and fully responsive layout.
+*   **Accounts:** Sign in with Google, email or as a guest to save squads and fantasy teams.
 
 ## 🛠️ Tech Stack
 
@@ -60,10 +53,13 @@ A modern, interactive web application for building and managing IPL (Indian Prem
 Everything in `public/` is published to the live site. Nothing outside it is, so keep keys, scripts and working files out of that folder.
 
 *   `public/index.html`: Main entry point and layout.
-*   `public/styles.css`: All visual styling (Glassmorphism, Grid/Flex layouts).
+*   `public/styles.css`: All visual styling.
 *   `public/app.js`: Core application logic (Navigation, Initialization).
 *   `public/squad-board.js`: The player list and team sheet used by both the squad builder and the fantasy builder.
-*   `public/points-table.js`: The league table, worked out from the match results.
+*   `public/share-team.js`: The share window, and the picture of a team.
+*   `public/points-table.js`, `public/season-stats.js`: The league table and the season records, worked out from the match results.
+*   `public/squad-changes.js`: Who each team bought, traded and let go.
+*   `public/players/`, `public/photos.js`: Player photos, and the author and licence of each. The licences require that credit, so `public/photo-credits.html` lists them all. To add a photo, use one with a free licence, save it as a 160 × 160 `players/first-last.webp` and add its line to `photos.js`.
 *   `public/squad-manager.js`: Saves and loads squads in Firebase.
 *   `public/match-builder.js`: Logic for the Fantasy Match Builder feature.
 *   `public/saved-squads.js`: Handles loading/saving from Firebase Realtime DB.
@@ -71,6 +67,20 @@ Everything in `public/` is published to the live site. Nothing outside it is, so
 *   `public/seasons/2027.js`: The current season's squads, fixtures and results. `seasons/2027.json` is the copy the updater works from.
 *   `public/data.js`, `public/matches.js`: IPL 2026, which is finished and no longer updated.
 *   `daily_update.py`: Refreshes the current season's squads, fixtures and results. To also update the live database, save a Firebase service account key as `service-account.json` in the project root (git ignores it). The live site picks up database changes by itself, so there is no need to deploy after an update.
+
+### How the daily update works
+
+1.  `daily_update.py` runs once a day: from Windows Task Scheduler (`setup_auto_update.ps1`), or on GitHub from the "IPL Daily Auto-Update" workflow.
+2.  It reads the season's page on Wikipedia for dates, fixtures, results and playoff teams, and each team's season page for its squad. A page that is missing or incomplete leaves the stored data as it was.
+3.  It marks each match as upcoming, live or completed, using Indian time.
+4.  If anything changed, it rewrites `seasons/2027.json` and `public/seasons/2027.js`.
+5.  It sends the season to the Firebase database. The site reads that each time it is opened, and shows when the data was last checked at the bottom of the page.
+
+Prices, photos and squad changes are not on those pages, so the update keeps what is stored. Edit `seasons/2027.json` to change them.
+
+### Deploying
+
+`firebase deploy --only hosting` publishes `public/` to both addresses. Google sign-in only works on addresses listed in the Firebase console under Authentication, Settings, Authorized domains.
 
 ### Adding the next season
 

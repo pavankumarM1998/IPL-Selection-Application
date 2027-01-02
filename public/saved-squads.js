@@ -62,6 +62,14 @@ class SavedSquadsScreen {
         return squad.season || '2026';
     }
 
+    // The players' faces, then their names with the captain (c) and vice-captain (vc) marked
+    playersHTML(players, { captain, viceCaptain }, colorOf) {
+        const mark = p => p.id === captain ? ' (c)' : p.id === viceCaptain ? ' (vc)' : '';
+        return `
+            <div class="faces">${players.map(p => avatar(p.name, colorOf(p))).join('')}</div>
+            <p class="squad-players">${players.map(p => p.name + mark(p)).join(', ')}</p>`;
+    }
+
     createSquadCard(squad) {
         const card = document.createElement('div');
         card.className = 'squad-card';
@@ -76,7 +84,7 @@ class SavedSquadsScreen {
             }
         }
 
-        const names = (squad.players || []).filter(Boolean).map(p => p.name);
+        const players = (squad.players || []).filter(Boolean);
         card.style.setProperty('--team', squad.teamColor);
         card.innerHTML = `
             <div class="squad-card-header">
@@ -86,8 +94,8 @@ class SavedSquadsScreen {
                     <p class="squad-team-name">${squad.teamName} • IPL ${this.seasonOf(squad)}</p>
                 </div>
             </div>
-            <p class="squad-players">${names.join(', ')}</p>
-            <p class="squad-date">${names.length} players${squad.impactPlayer ? ` + impact player ${squad.impactPlayer.name}` : ''} · Saved ${createdDate}</p>
+            ${this.playersHTML(players, squad, () => squad.teamColor)}
+            <p class="squad-date">${players.length} players${squad.impactPlayer ? ` + impact player ${squad.impactPlayer.name}` : ''} · Saved ${createdDate}</p>
             <div class="squad-actions">
                 <button type="button" class="btn-primary load-squad-btn">Open squad</button>
                 <button type="button" class="btn-secondary delete">Delete</button>
@@ -122,7 +130,8 @@ class SavedSquadsScreen {
         card.className = 'squad-card fantasy-card';
         card.innerHTML = `
             <div class="squad-card-header"><div><h3></h3><p class="squad-team-name"></p></div></div>
-            <p class="squad-players"></p>
+            ${this.playersHTML(Object.values(team.squad || {}).filter(Boolean), team,
+                p => this.app.data.teams.find(t => p.id.startsWith(`${t.id}-`))?.color || '#6b7592')}
             <div class="squad-actions">
                 <button type="button" class="btn-primary open-fantasy-btn">Open team</button>
                 <button type="button" class="btn-secondary delete-fantasy-btn">Delete</button>
@@ -132,12 +141,11 @@ class SavedSquadsScreen {
         card.querySelector('.squad-team-name').textContent = match
             ? `IPL ${season} • ${match.description || `Match ${match.matchNumber}`} • ${new Date(`${match.date}T00:00:00`).toLocaleDateString()}`
             : 'This fixture is no longer in the schedule';
-        card.querySelector('.squad-players').textContent = `${Object.values(team.squad || {}).filter(Boolean).map(p => p.name).join(', ')}`;
 
         const openBtn = card.querySelector('.open-fantasy-btn');
         if (match) openBtn.addEventListener('click', () => {
             this.app.setSeason(season);
-            new MatchTeamBuilder(this.app, match, team.squad).show();
+            new MatchTeamBuilder(this.app, match, team).show();
         });
         else openBtn.remove();
 
@@ -165,7 +173,11 @@ class SavedSquadsScreen {
         this.app.setSeason(season);
 
         // Slots 0-10 are the Playing XI, slot 11 is the impact player
-        this.app.teamSelector.selectTeam(team, [...squad.players.slice(0, 11), squad.impactPlayer || null]);
+        this.app.teamSelector.selectTeam(team, {
+            players: [...squad.players.slice(0, 11), squad.impactPlayer || null],
+            captain: squad.captain,
+            viceCaptain: squad.viceCaptain
+        });
     }
 
     async deleteSquad(squadId) {

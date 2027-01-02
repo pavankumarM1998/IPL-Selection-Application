@@ -168,8 +168,9 @@ def fetch_squads(stored_teams: list) -> list | None:
     """
     Current squads, or None if they cannot be read. A team whose page is missing or
     incomplete keeps its stored squad: these pages are only written as the season nears.
-    Known players keep their stored id and role. The roles in the season's json file were
-    checked against several sources, so correct a wrong one there; only new players are looked up.
+    Known players keep everything stored about them, such as id, role and price, and teams keep
+    their list of players who left. The roles in the season's json file were checked against
+    several sources, so correct a wrong one there; only new players are looked up.
     """
     log.info("[NET] Fetching squads from Wikipedia...")
     configs = {cfg["id"]: (name, cfg) for name, cfg in reversed(TEAM_CONFIG.items())}
@@ -201,18 +202,21 @@ def fetch_squads(stored_teams: list) -> list | None:
         players = []
         for player in squads[team_id]:
             old = known.get((team_id, player["name"]))
+            if old:
+                players.append({**old, "nationality": player["nationality"]})
+                continue
             players.append({
-                "id": old["id"] if old else f"{team_id}-{next_number}",
+                "id": f"{team_id}-{next_number}",
                 "name": player["name"],
-                "role": old["role"] if old else player_role(player, leads),
+                "role": player_role(player, leads),
                 "nationality": player["nationality"],
             })
-            next_number += not old
+            next_number += 1
         before = {p["name"] for p in stored.get(team_id, {"players": []})["players"]}
         after = {p["name"] for p in players}
         if before and before != after:
             log.info(f"   [SQUAD] {team_id}: in {sorted(after - before)}, out {sorted(before - after)}")
-        teams.append({"id": team_id, "name": name, "shortName": cfg["shortName"],
+        teams.append({**stored.get(team_id, {}), "id": team_id, "name": name, "shortName": cfg["shortName"],
                       "color": cfg["color"], "logo": cfg["logo"], "players": players})
     log.info(f"[OK] {len(teams)} squads, {sum(len(t['players']) for t in teams)} players.")
     return teams
@@ -383,7 +387,8 @@ window.iplSeasons["{SEASON}"] = {json.dumps(season, indent=4, ensure_ascii=False
 # Part 4: Optional Firebase push
 # ---------------------------------------------------------------------------
 
-def push_to_firebase(season: dict):
+def push_to_firebase(season: dict, checked: bool):
+    """checked: whether Wikipedia answered, so that the site can say when it was last checked."""
     try:
         import firebase_admin
         from firebase_admin import credentials, db as rtdb
@@ -402,11 +407,15 @@ def push_to_firebase(season: dict):
             firebase_admin.initialize_app(cred, {"databaseURL": DATABASE_URL})
 
         # Convert lists to dicts keyed by id
-        rtdb.reference(f"seasons/{SEASON}").set({
+        live = {
             "dates": season["dates"],
             "teams": {t["id"]: t for t in season["teams"]},
             "matches": {str(m["id"]): m for m in season["matches"]},
-        })
+        }
+        if checked:
+            live["updated"] = datetime.datetime.now(IST).isoformat(timespec="seconds")
+        # Replaces each of these, and leaves the last "updated" alone when there is no new one
+        rtdb.reference(f"seasons/{SEASON}").update(live)
         rtdb.reference("metadata/last_updated").set(str(datetime.datetime.now()))
         log.info("[OK] Firebase Realtime Database updated.")
 
@@ -440,7 +449,7 @@ def main():
 
     # --- Firebase push (optional) ---
     if season["teams"]:
-        push_to_firebase(season)
+        push_to_firebase(season, checked=dates is not None)
 
     log.info("=" * 60)
     log.info("[DONE] Daily update complete.")
